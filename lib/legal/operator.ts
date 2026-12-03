@@ -28,5 +28,5 @@ export const operator = {
   /** Zahlungsanbieter, sobald entschieden. */
   paymentProvider: null as string | null,
   /** Anbieter der Altersprüfung, sobald entschieden. */
-  ageVerificationProvider: null as string | null,
+  ageVerificationProvider: "Persona Identities, Inc. (USA), ein von der KJM positiv bewertetes Verfahren" as string | null,
 };

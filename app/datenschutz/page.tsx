@@ -67,7 +67,9 @@ export default function DatenschutzPage() {
         prüfen (Jugendmedienschutz-Staatsvertrag, Art. 6 Abs. 1 lit. c DSGVO). Die Prüfung übernimmt ein
         spezialisierter Anbieter:{" "}
         {o.ageVerificationProvider ?? <Missing>Altersprüfungs-Anbieter, sobald entschieden</Missing>}. Wir erhalten
-        davon nur das Ergebnis (volljährig ja/nein) und keine Ausweiskopie.
+        davon nur das Ergebnis (volljährig ja/nein) und keine Ausweiskopie. Bei der Prüfung wird ein Selfie per KI
+        ausgewertet; wer jünger als 23 wirkt, bestätigt das Alter zusätzlich mit der Online-Ausweisfunktion. Die
+        Übermittlung in die USA erfolgt auf Grundlage des EU-US Data Privacy Framework bzw. von EU-Standardvertragsklauseln.
       </p>
       <h3>KI-Schreibhilfe</h3>
       <p>
@@ -87,6 +89,7 @@ export default function DatenschutzPage() {
           <strong>Supabase Inc.</strong>: Datenbank, Anmeldung und Speicherung von Medien. Speicherort:{" "}
           {o.supabaseRegion ?? <Missing>Region des Supabase-Projekts</Missing>}.
         </li>
+        <li><strong>Persona Identities, Inc.</strong> (USA): Altersverifikation (siehe oben).</li>
         <li><strong>OpenAI</strong>: nur bei aktiver Nutzung der KI-Schreibhilfe (siehe oben).</li>
         <li><strong>Google Fonts</strong>: Schriftarten werden aktuell von Servern der Google Ireland Ltd. geladen; dabei wird deine IP-Adresse an Google übertragen.</li>
       </ul>
