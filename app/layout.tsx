@@ -14,6 +14,9 @@ import DomCalendarSubscribe from "./dom-calendar-subscribe";
 import PwaRegister from "./pwa-register";
 import RoleSelectorMobileFix from "./role-selector-mobile-fix";
 import RoleCardRouter from "./role-card-router";
+import AgeGate from "./age-gate";
+import CookieNotice from "./cookie-notice";
+import LegalFooter from "./legal-footer";
 
 export const metadata: Metadata = {
   title: "House of Doms",
@@ -42,6 +45,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <RoleSelectorMobileFix />
         <RoleCardRouter />
         {children}
+        <LegalFooter />
+        <CookieNotice />
+        <AgeGate />
       </body>
     </html>
   );
