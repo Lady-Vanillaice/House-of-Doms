@@ -4,6 +4,13 @@
 -- Zahlungen laufen vorerst manuell (Domina markiert den Eingang). Die Spalten
 -- payment_provider/payment_reference sind für einen späteren Zahlungsanbieter vorbereitet.
 
+-- Hilfsfunktion (identisch mit 041), damit diese Migration auch ohne 040/041 läuft.
+create or replace function public.is_creator_user(p_user uuid default auth.uid())
+returns boolean language sql security definer set search_path=public stable as $$
+  select exists(select 1 from public.profiles where id=p_user and role::text in ('dom','domina','switch'));
+$$;
+grant execute on function public.is_creator_user(uuid) to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- 1. Buchungseinstellungen pro Domina
 -- ---------------------------------------------------------------------------
