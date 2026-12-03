@@ -497,13 +497,14 @@ create or replace function public.creator_update_booking(
   p_reason text default null,
   p_note text default null
 ) returns void language plpgsql security definer set search_path=public as $$
-declare b public.slot_bookings; d public.studio_days; st public.domina_booking_settings; v_title text; v_body text := '';
+declare b public.slot_bookings; d public.studio_days; st public.domina_booking_settings; v_title text; v_body text := ''; v_was_blocking boolean;
 begin
   select x.* into b from public.slot_bookings x join public.houses h on h.id = x.house_id
   where x.id = p_booking_id and h.owner_id = auth.uid() for update of x;
   if not found then raise exception 'Buchung nicht gefunden.'; end if;
   select * into d from public.studio_days where id = b.studio_day_id;
   st := public.booking_settings_for(auth.uid());
+  v_was_blocking := public.booking_is_blocking(b);
 
   if p_deposit_cents is not null then
     if p_deposit_cents < 0 then raise exception 'Anzahlung darf nicht negativ sein.'; end if;
@@ -512,10 +513,6 @@ begin
   end if;
 
   if p_action = 'confirm' then
-    if b.status in ('declined','cancelled') and exists (
-      select 1 from public.slot_bookings o where o.studio_day_id = b.studio_day_id and o.id <> b.id and public.booking_is_blocking(o)
-        and b.starts_at < (o.ends_at + make_interval(mins => d.buffer_minutes)) and b.ends_at > (o.starts_at - make_interval(mins => d.buffer_minutes))
-    ) then raise exception 'Die Zeit ist inzwischen anderweitig belegt.'; end if;
     b.status := 'confirmed'; b.hold_until := null; b.confirmed_at := now(); b.cancelled_at := null;
     v_title := 'Session bestätigt';
     v_body := case when b.deposit_status = 'open' and b.deposit_cents > 0
@@ -565,6 +562,16 @@ begin
     raise exception 'Unbekannte Aktion.';
   end if;
 
+  -- Wird eine bisher nicht blockierende Buchung wieder blockierend (z. B. abgelaufene Reservierung
+  -- oder „Anzahlung fehlt noch“), darf die Zeit nicht inzwischen anders vergeben sein.
+  if not v_was_blocking and public.booking_is_blocking(b) and b.starts_at is not null and b.ends_at is not null and exists (
+    select 1 from public.slot_bookings o join public.studio_days od on od.id = o.studio_day_id
+    where o.id <> b.id and od.creator_id = d.creator_id and od.event_date = d.event_date and public.booking_is_blocking(o)
+      and o.starts_at is not null and o.ends_at is not null
+      and b.starts_at < (o.ends_at + make_interval(mins => d.buffer_minutes))
+      and b.ends_at > (o.starts_at - make_interval(mins => d.buffer_minutes))
+  ) then raise exception 'Die Zeit ist inzwischen anderweitig belegt. Bitte erst die andere Buchung klären.'; end if;
+
   b.fully_paid := b.deposit_status in ('paid','exempt','none')
     and (coalesce(b.price_cents,0) <= case when b.deposit_status = 'paid' then b.deposit_cents else 0 end + b.rest_paid_cents);
 
@@ -583,6 +590,28 @@ begin
   end if;
 end $$;
 grant execute on function public.creator_update_booking(uuid,text,integer,text,date,integer,text,text) to authenticated;
+
+-- Die alte Buchungsfunktion umgeht Preise, Zielgruppe und 18+-Bestätigung: nicht mehr aufrufbar.
+do $$ declare r record; begin
+  for r in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname = 'request_studio_booking' loop
+    execute format('revoke execute on function %s from public, anon, authenticated', r.sig);
+  end loop;
+end $$;
+
+-- Zeitfenster mit aktiven Buchungen (auch reserviert / Anzahlung ausstehend) dürfen nicht gelöscht werden.
+create or replace function public.delete_my_studio_window(p_id uuid)
+returns void language plpgsql security definer set search_path=public as $$
+begin
+  if not exists(select 1 from public.studio_days s join public.houses h on h.id=s.house_id where s.id=p_id and h.owner_id=auth.uid()) then
+    raise exception 'Forbidden';
+  end if;
+  if exists(select 1 from public.slot_bookings b where b.studio_day_id=p_id and b.status in ('requested','waiting_deposit','confirmed','booked')) then
+    raise exception 'Zeitfenster hat aktive Buchungen.';
+  end if;
+  delete from public.studio_days s where s.id=p_id;
+end $$;
+grant execute on function public.delete_my_studio_window(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 4. Specials (Thementage mit Mindestdauer / Outfit)

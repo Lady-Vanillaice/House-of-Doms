@@ -49,6 +49,7 @@ type Row = {
   fully_paid: boolean;
   intake: Record<string, string> | null;
   requested_at: string;
+  updated_at: string;
 };
 
 type Tab = "open" | "deposit" | "confirmed" | "archive";
@@ -182,7 +183,7 @@ function BookingsAdmin() {
             </button>
           ))}
         </aside>
-        {current ? <Detail key={current.id} row={current} holdHours={holdHours} act={act} /> : <section className="bk-card">Wähle links eine Buchung.</section>}
+        {current ? <Detail key={`${current.id}-${current.updated_at}`} row={current} holdHours={holdHours} act={act} /> : <section className="bk-card">Wähle links eine Buchung.</section>}
       </div>
     </main>
   );
