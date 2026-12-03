@@ -12,6 +12,9 @@ const checks=[
  ["public creator domain corrected",!read("app/homepage-builder/page.tsx").includes("houseofdoms.de")],
  ["production hardening migration present",read("supabase/migrations/041_production_hardening.sql").includes("creator-private-media")],
  ["direct messages repaired",read("supabase/migrations/041_production_hardening.sql").includes("alter column house_id drop not null")],
+ ["booking migration present",read("supabase/migrations/042_booking_payments_specials_waitlist.sql").includes("request_studio_booking_v2")],
+ ["sub calendar uses server-priced booking",read("app/kalender/booking/booking-panel.tsx").includes("request_studio_booking_v2")],
+ ["public site links to booking page",read("app/d/[slug]/page.tsx").includes("/buchen/")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);
