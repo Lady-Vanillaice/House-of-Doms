@@ -57,16 +57,21 @@ export type PersonaInquiryEvent = {
   inquiryId: string;
   status: string;
   referenceId: string | null;
+  /** ID der Inquiry-Vorlage (itmpl_…), aus der die Prüfung stammt. */
+  templateId: string | null;
 };
 
 export function parsePersonaEvent(body: unknown): PersonaInquiryEvent | null {
   const attrs = (body as { data?: { attributes?: Record<string, unknown> } })?.data?.attributes;
-  const inquiry = (attrs?.payload as { data?: { id?: string; attributes?: Record<string, unknown> } } | undefined)?.data;
+  const inquiry = (attrs?.payload as {
+    data?: { id?: string; attributes?: Record<string, unknown>; relationships?: Record<string, { data?: { id?: string } | null }> };
+  } | undefined)?.data;
   if (!attrs || typeof attrs.name !== "string" || !inquiry?.id) return null;
   return {
     name: attrs.name,
     inquiryId: inquiry.id,
     status: String(inquiry.attributes?.status ?? ""),
     referenceId: (inquiry.attributes?.["reference-id"] as string | null | undefined) ?? null,
+    templateId: inquiry.relationships?.["inquiry-template"]?.data?.id ?? null,
   };
 }

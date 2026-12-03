@@ -45,10 +45,10 @@ export default async function AltersverifikationPage({ searchParams }: { searchP
         <p className="legalDraft" style={{ borderColor: "rgba(120,200,120,.6)", background: "rgba(120,200,120,.08)", color: "#cfe9cf" }}>
           Deine Volljährigkeit ist bestätigt. Danke!
         </p>
-      ) : params.zurueck || status === "pending" ? (
-        <p className="legalDraft">Danke! Das Ergebnis kommt in wenigen Augenblicken. Lade die Seite gleich neu.</p>
       ) : status === "declined" || status === "failed" ? (
         <p className="legalDraft">Die Prüfung war nicht erfolgreich. Du kannst es erneut versuchen.</p>
+      ) : params.zurueck || status === "pending" ? (
+        <p className="legalDraft">Danke! Das Ergebnis kommt in wenigen Augenblicken. Lade die Seite gleich neu.</p>
       ) : null}
 
       {!configured || params.fehler === "nicht-eingerichtet" ? (
