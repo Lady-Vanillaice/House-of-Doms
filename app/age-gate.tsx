@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import "./legal.css";
@@ -17,6 +17,8 @@ const FREE_PATHS = ["/impressum", "/datenschutz", "/agb"];
 export default function AgeGate() {
   const pathname = usePathname();
   const [show, setShow] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     try {
@@ -25,6 +27,34 @@ export default function AgeGate() {
       setShow(true);
     }
   }, []);
+
+  const blocking = show && !FREE_PATHS.some((p) => pathname?.startsWith(p));
+
+  // Fokus in den Dialog setzen und dort halten, solange er offen ist.
+  useEffect(() => {
+    if (!blocking) return;
+    confirmRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const items = Array.from(dialogRef.current.querySelectorAll<HTMLElement>("button, a[href]"));
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement as HTMLElement | null;
+      if (!active || !dialogRef.current.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [blocking]);
 
   if (!show || FREE_PATHS.some((p) => pathname?.startsWith(p))) return null;
 
@@ -38,7 +68,7 @@ export default function AgeGate() {
   };
 
   return (
-    <div className="ageGate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
+    <div ref={dialogRef} className="ageGate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
       <div className="ageGateBox">
         <span className="legalKicker">NUR FÜR ERWACHSENE</span>
         <h2 id="age-gate-title">Willkommen im House</h2>
@@ -47,7 +77,7 @@ export default function AgeGate() {
           dass du mindestens 18 Jahre alt bist und solche Inhalte sehen möchtest.
         </p>
         <div className="ageGateActions">
-          <button type="button" className="legalBtn primary" onClick={confirm}>Ich bin 18 oder älter</button>
+          <button ref={confirmRef} type="button" className="legalBtn primary" onClick={confirm}>Ich bin 18 oder älter</button>
           <a className="legalBtn" href="https://www.google.com">Verlassen</a>
         </div>
         <p style={{ marginTop: 18, fontSize: ".8rem" }}>
