@@ -10,7 +10,7 @@ const KEY = "hod-age-confirmed";
 const FREE_PATHS = ["/impressum", "/datenschutz", "/agb"];
 
 /**
- * Vorläufige Altersabfrage (Selbstauskunft), übernommen von lady-vanillaice.
+ * Altersabfrage beim Betreten der Seite, 1:1 wie bei lady-vanillaice (einmal pro Browser).
  * Ersetzt KEINE Altersverifikation nach JMStV. Die echte Prüfung kommt über einen
  * von der KJM anerkannten Anbieter, sobald er ausgewählt ist.
  */
@@ -70,14 +70,14 @@ export default function AgeGate() {
   return (
     <div ref={dialogRef} className="ageGate" role="dialog" aria-modal="true" aria-labelledby="age-gate-title">
       <div className="ageGateBox">
-        <span className="legalKicker">NUR FÜR ERWACHSENE</span>
-        <h2 id="age-gate-title">Willkommen im House</h2>
+        <span className="legalKicker">HINWEIS · 18+</span>
+        <h2 id="age-gate-title">Willkommen</h2>
         <p>
-          House of Doms enthält Inhalte für Erwachsene rund um BDSM und Fetisch. Mit dem Betreten bestätigst du,
-          dass du mindestens 18 Jahre alt bist und solche Inhalte sehen möchtest.
+          Diese Website richtet sich ausschließlich an volljährige Personen. Mit dem Betreten bestätigen Sie, dass
+          Sie das 18. Lebensjahr vollendet haben und die Inhalte freiwillig ansehen möchten.
         </p>
         <div className="ageGateActions">
-          <button ref={confirmRef} type="button" className="legalBtn primary" onClick={confirm}>Ich bin 18 oder älter</button>
+          <button ref={confirmRef} type="button" className="legalBtn primary" onClick={confirm}>Ich bin 18+ · Eintreten</button>
           <a className="legalBtn" href="https://www.google.com">Verlassen</a>
         </div>
         <p style={{ marginTop: 18, fontSize: ".8rem" }}>
