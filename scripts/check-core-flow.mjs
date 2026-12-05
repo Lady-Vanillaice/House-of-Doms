@@ -20,6 +20,8 @@ const checks=[
  ["booking admin migration present",read("supabase/migrations/044_booking_admin.sql").includes("creator_create_manual_booking")],
  ["booking detail has plan, reschedule and closing",["PlanEditor","Reschedule","SessionClosure","ManualBookingForm"].every(x=>read("app/kalender/buchungen/page.tsx").includes(x))],
  ["schedule page shows next day and open payments",read("app/kalender/terminplan/page.tsx").includes("RESTZAHLUNG OFFEN")],
+ ["cashbook mirrors booking payments",read("supabase/migrations/045_cashbook_bookings_travel.sql").includes("slot_bookings_cashbook")],
+ ["cashbook has open list, cash range and travel log",["OpenBalances","CashRange","TravelLog","gift_purchase"].every(x=>read("app/kassenbuch/page.tsx").includes(x))],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);
