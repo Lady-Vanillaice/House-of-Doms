@@ -17,6 +17,7 @@ import {
   STATUS_LABELS,
 } from "../../../lib/booking/pricing";
 import { minutesToHm, phaseDisplay, type PlanPhase } from "../../../lib/booking/session-plan";
+import { customerKeyOf } from "../../../lib/booking/customers";
 import { CustomerHistory, LatexSurcharge, LocationEditor, ManualBookingForm, PlanEditor, Reschedule, SessionClosure } from "./detail-parts";
 import "../booking/booking.css";
 
@@ -159,7 +160,7 @@ function BookingsAdmin() {
         <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · BUCHUNGEN</span>
         <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Buchungen verwalten</h1>
         <p style={{ color: "#aaa1ae", margin: 0 }}>
-          Anfragen bestätigen, reservieren oder ablehnen, Anzahlung und Restzahlung eintragen. <Link href="/kalender/terminplan" style={{ color: "#d6b56a" }}>Terminplan</Link> · <Link href="/kalender/einstellungen" style={{ color: "#d6b56a" }}>Preise &amp; Einstellungen</Link>
+          Anfragen bestätigen, reservieren oder ablehnen, Anzahlung und Restzahlung eintragen. <Link href="/kalender/terminplan" style={{ color: "#d6b56a" }}>Terminplan</Link> · <Link href="/kalender/kunden" style={{ color: "#d6b56a" }}>Kunden</Link> · <Link href="/kalender/einstellungen" style={{ color: "#d6b56a" }}>Preise &amp; Einstellungen</Link>
         </p>
       </header>
       <div style={{ maxWidth: 1440, margin: "0 auto 14px" }}>
@@ -413,6 +414,7 @@ function Detail({ row, holdHours, act, reload }: { row: Row; holdHours: number; 
               </dl>
             </div>
           )}
+          <Link href={`/kalender/kunden?key=${encodeURIComponent(customerKeyOf(row.requester_id, row.guest_email, row.requester_name))}`} style={{ color: "#d6b56a" }}>Kundenkarte öffnen (Safeword, Gesundheit, Notizen) →</Link>
           <CustomerHistory bookingId={row.id} requesterId={row.requester_id} />
           <label>
             Interne Notiz (nur du siehst das)

@@ -22,6 +22,8 @@ const checks=[
  ["schedule page shows next day and open payments",read("app/kalender/terminplan/page.tsx").includes("RESTZAHLUNG OFFEN")],
  ["cashbook mirrors booking payments",read("supabase/migrations/045_cashbook_bookings_travel.sql").includes("slot_bookings_cashbook")],
  ["cashbook has open list, cash range and travel log",["OpenBalances","CashRange","TravelLog","gift_purchase"].every(x=>read("app/kassenbuch/page.tsx").includes(x))],
+ ["customer list migration present",read("supabase/migrations/046_customers.sql").includes("get_my_customers")],
+ ["customer list has safety, contact and visits",["safeword","get_my_customer_bookings","Nachricht schreiben","Stammkunden"].every(x=>read("app/kalender/kunden/page.tsx").includes(x))],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);
