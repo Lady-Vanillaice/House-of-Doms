@@ -252,6 +252,8 @@ export default function BookingSettingsPage() {
           </form>
 
           <Specials uid={uid} specials={specials} reload={load} setMsg={setMsg} />
+          <Vacations uid={uid} setMsg={setMsg} />
+          <CamTimes uid={uid} setMsg={setMsg} />
           <Waitlist entries={waitlist} reload={load} setMsg={setMsg} />
           <p className="bk-hint">Beispielrechnung mit deinen Preisen: 60 Min. Single = {eur(normalizePrices(settings.session_prices).find((p) => p.minutes === 60)?.price_cents ?? settings.hourly_price_cents)}, 60 Min. Duo = {eur(settings.duo_hourly_price_cents * 2)}.</p>
         </div>
@@ -358,6 +360,111 @@ function Waitlist({ entries, reload, setMsg }: { entries: WaitlistEntry[]; reloa
           </div>
         </article>
       ))}
+    </section>
+  );
+}
+
+function Vacations({ uid, setMsg }: { uid: string; setMsg: (m: string) => void }) {
+  const [rows, setRows] = useState<Array<{ id: string; starts_on: string; ends_on: string }>>([]);
+  const [from, setFrom] = useState(berlinDateKey(new Date()));
+  const [to, setTo] = useState(berlinDateKey(new Date()));
+  const load = useCallback(async () => {
+    if (!uid) return;
+    const { data } = await createClient().from("domina_vacations").select("id,starts_on,ends_on").eq("creator_id", uid).gte("ends_on", berlinDateKey(new Date())).order("starts_on");
+    setRows((data || []) as Array<{ id: string; starts_on: string; ends_on: string }>);
+  }, [uid]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  async function add(event: FormEvent) {
+    event.preventDefault();
+    if (to < from) {
+      setMsg("Das Ende des Urlaubs muss nach dem Anfang liegen.");
+      return;
+    }
+    const { error } = await createClient().from("domina_vacations").insert({ creator_id: uid, starts_on: from, ends_on: to });
+    if (error) setMsg(error.message);
+    else {
+      setMsg("Urlaub eingetragen. Die Tage sind im Kalender orange markiert und nicht buchbar.");
+      await load();
+    }
+  }
+  async function remove(id: string) {
+    const { error } = await createClient().from("domina_vacations").delete().eq("id", id);
+    if (error) setMsg(error.message);
+    else await load();
+  }
+  return (
+    <section className="bk-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <span className="bk-eyebrow">URLAUB</span>
+      <p className="bk-hint" style={{ margin: 0 }}>An Urlaubstagen zeigt der Kalender „Urlaub“ in Orange, und niemand kann buchen.</p>
+      {rows.map((r) => (
+        <div key={r.id} className="bk-vacation" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <span>{formatDateLong(r.starts_on)}{r.ends_on !== r.starts_on ? ` bis ${formatDateLong(r.ends_on)}` : ""}</span>
+          <button type="button" className="bk-status" style={{ cursor: "pointer" }} onClick={() => void remove(r.id)}>Löschen</button>
+        </div>
+      ))}
+      <form onSubmit={add} className="bk-grid" style={{ alignItems: "end" }}>
+        <label>Von<input type="date" value={from} onChange={(e) => { setFrom(e.target.value); if (to < e.target.value) setTo(e.target.value); }} required /></label>
+        <label>Bis<input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} required /></label>
+        <button className="bk-primary">Urlaub eintragen</button>
+      </form>
+    </section>
+  );
+}
+
+function CamTimes({ uid, setMsg }: { uid: string; setMsg: (m: string) => void }) {
+  const [rows, setRows] = useState<Array<{ id: string; cam_date: string; starts_at: string; ends_at: string; note: string | null }>>([]);
+  const [date, setDate] = useState(berlinDateKey(new Date()));
+  const [from, setFrom] = useState("20:00");
+  const [to, setTo] = useState("22:00");
+  const [note, setNote] = useState("");
+  const load = useCallback(async () => {
+    if (!uid) return;
+    const { data } = await createClient().from("calendar_cam_times").select("id,cam_date,starts_at,ends_at,note").eq("creator_id", uid).gte("cam_date", berlinDateKey(new Date())).order("cam_date").order("starts_at");
+    setRows((data || []) as typeof rows);
+  }, [uid]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  async function add(event: FormEvent) {
+    event.preventDefault();
+    if (to <= from) {
+      setMsg("Die Endzeit muss nach der Startzeit liegen.");
+      return;
+    }
+    const { error } = await createClient().from("calendar_cam_times").insert({ creator_id: uid, cam_date: date, starts_at: from, ends_at: to, note: note.trim() || null });
+    if (error) setMsg(error.message);
+    else {
+      setNote("");
+      setMsg("Cam-Zeit gespeichert. Sie erscheint lila im Kalender.");
+      await load();
+    }
+  }
+  async function remove(id: string) {
+    const { error } = await createClient().from("calendar_cam_times").delete().eq("id", id);
+    if (error) setMsg(error.message);
+    else await load();
+  }
+  return (
+    <section className="bk-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <span className="bk-eyebrow">CAM-ZEITEN</span>
+      <p className="bk-hint" style={{ margin: 0 }}>Zeiten für Cam-Sessions. Sie stehen lila im Kalender, mit deinem Hinweis.</p>
+      {rows.map((r) => (
+        <div key={r.id} className="bk-cam" style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+          <span>{formatDateLong(r.cam_date)} · {r.starts_at.slice(0, 5)}–{r.ends_at.slice(0, 5)} Uhr{r.note ? ` · ${r.note}` : ""}</span>
+          <button type="button" className="bk-status" style={{ cursor: "pointer" }} onClick={() => void remove(r.id)}>Löschen</button>
+        </div>
+      ))}
+      <form onSubmit={add} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div className="bk-grid">
+          <label>Datum<input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></label>
+          <label>Von<input type="time" value={from} onChange={(e) => setFrom(e.target.value)} required /></label>
+          <label>Bis<input type="time" value={to} onChange={(e) => setTo(e.target.value)} required /></label>
+          <label>Hinweis (optional)<input value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} /></label>
+        </div>
+        <button className="bk-primary" style={{ alignSelf: "flex-start" }}>Cam-Zeit speichern</button>
+      </form>
     </section>
   );
 }

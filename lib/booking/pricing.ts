@@ -68,7 +68,23 @@ export type BookableWindow = {
   is_content_shoot: boolean;
   buffer_minutes: number;
   fully_booked: boolean;
+  /** Extra-Zeit: Mindestbuchung in Minuten für dieses Zeitfenster. */
+  min_minutes?: number | null;
 };
+
+export type CamTime = { id: string; creator_id: string; cam_date: string; starts_at: string; ends_at: string; note: string | null };
+export type Vacation = { id: string; creator_id: string; starts_on: string; ends_on: string };
+
+/** „3 Stunden“, „1,5 Stunden“ */
+export function formatMinHours(minutes: number) {
+  const h = minutes / 60;
+  return `${h.toLocaleString("de-DE", { maximumFractionDigits: 1 })} ${h === 1 ? "Stunde" : "Stunden"}`;
+}
+
+/** „ab 3h“ */
+export function minHoursShort(minutes: number) {
+  return `ab ${(minutes / 60).toLocaleString("de-DE", { maximumFractionDigits: 1 })}h`;
+}
 
 export type BusyRange = {
   starts_at: string;

@@ -98,4 +98,17 @@
 .bk-status.completed{color:var(--bk-gold);border-color:rgba(214,181,106,.6)}
 .bk-status.declined,.bk-status.cancelled{color:#f08a9b;border-color:rgba(240,138,155,.6)}
 .bk-admin-layout{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:18px}
-@media (max-width:900px){.bk-admin-layout{grid-template-columns:1fr}.bk-calendar{grid-template-columns:1fr}.bk-day{min-height:56px;padding:6px}.bk-day small{display:none}.bk-mine-row{grid-template-columns:1fr}.bk-mine-status{align-items:flex-start;flex-direction:row}}
+.bk-day.vacation{border-color:rgba(249,115,22,.75);background:rgba(124,45,18,.3);opacity:1}
+.bk-day.cam{border-color:rgba(192,132,252,.5);background:rgba(168,85,247,.1)}
+.bk-day .bk-tags{display:flex;flex-wrap:wrap;gap:4px}
+.bk-day .bk-tags b{font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--bk-gold);font-weight:400}
+.bk-day .bk-tags b.cam{color:#d8b4fe}
+.bk-day small.bk-vacation-tag{color:var(--bk-text);border:1px solid rgba(249,115,22,.7);background:rgba(124,45,18,.55);border-radius:3px;padding:1px 4px;align-self:flex-start}
+.bk-vacation{border:1px solid rgba(249,115,22,.7);background:rgba(124,45,18,.3);border-radius:12px;padding:12px}
+.bk-vacation strong{font:20px Georgia,serif}.bk-vacation p{margin:4px 0 0;color:var(--bk-muted);font-size:13px}
+.bk-cam{border:1px solid rgba(192,132,252,.6);background:rgba(168,85,247,.1);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.bk-cam .bk-eyebrow{color:#d8b4fe}.bk-cam strong{font:20px Georgia,serif}.bk-cam p{margin:0;color:var(--bk-muted);font-size:13px;line-height:1.5}
+.bk-extra{border:2px solid var(--bk-gold);background:rgba(214,181,106,.15);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.bk-extra p{margin:0;font-size:13px}.bk-extra strong{font:20px Georgia,serif}.bk-extra small{color:var(--bk-muted);font-size:12px}
+.bk-badge.content{border-color:rgba(127,214,154,.6);color:#7fd69a}
+@media (max-width:900px){.bk-day .bk-tags{display:none}.bk-admin-layout{grid-template-columns:1fr}.bk-calendar{grid-template-columns:1fr}.bk-day{min-height:56px;padding:6px}.bk-day small{display:none}.bk-mine-row{grid-template-columns:1fr}.bk-mine-status{align-items:flex-start;flex-direction:row}}

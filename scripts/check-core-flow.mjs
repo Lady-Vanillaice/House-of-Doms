@@ -15,6 +15,8 @@ const checks=[
  ["booking migration present",read("supabase/migrations/042_booking_payments_specials_waitlist.sql").includes("request_studio_booking_v2")],
  ["sub calendar uses server-priced booking",read("app/kalender/booking/booking-panel.tsx").includes("request_studio_booking_v2")],
  ["public site links to booking page",read("app/d/[slug]/page.tsx").includes("/buchen/")],
+ ["calendar extras migration present",read("supabase/migrations/043_calendar_extras.sql").includes("domina_vacations")],
+ ["public calendar shows vacation, cam and extra time",["domina_vacations","calendar_cam_times","min_minutes"].every(x=>read("app/kalender/booking/booking-calendar.tsx").includes(x))],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

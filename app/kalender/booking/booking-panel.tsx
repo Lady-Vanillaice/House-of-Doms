@@ -66,6 +66,7 @@ export default function BookingPanel({
   profile,
   special,
   loginNext,
+  initialStart,
   onClose,
   onBooked,
 }: {
@@ -73,11 +74,14 @@ export default function BookingPanel({
   profile: BookingProfile;
   special: CalendarSpecial | null;
   loginNext: string;
+  /** Startzeit aus einem Direktlink (?start=HH:MM). */
+  initialStart?: string | null;
   onClose: () => void;
   onBooked?: () => void;
 }) {
   const windowMinutes = toMinutes(slot.ends_at) - toMinutes(slot.starts_at);
-  const minMinutes = special?.min_hours ? Math.round(special.min_hours * 60) : null;
+  // Mindestdauer: Special des Tages oder Extra-Zeit des Zeitfensters (das Strengere gilt).
+  const minMinutes = Math.max(special?.min_hours ? Math.round(special.min_hours * 60) : 0, slot.min_minutes ?? 0) || null;
   const durations = useMemo(
     () => profile.offered_durations.filter((m) => m <= windowMinutes && (minMinutes == null || m >= minMinutes)),
     [profile.offered_durations, windowMinutes, minMinutes],
@@ -87,8 +91,8 @@ export default function BookingPanel({
   const [busyLoaded, setBusyLoaded] = useState(false);
   const [sessionType, setSessionType] = useState<SessionType>(slot.session_mode === "single" ? "single" : "duo");
   const [durationChoice, setDurationChoice] = useState<DurationChoice>(durations.includes(60) ? 60 : durations[0] ?? "ganztags");
-  const [customMinutes, setCustomMinutes] = useState(150);
-  const [start, setStart] = useState("");
+  const [customMinutes, setCustomMinutes] = useState(Math.max(150, minMinutes ?? 0));
+  const [start, setStart] = useState(initialStart ?? "");
   const [restOpen, setRestOpen] = useState(false);
   const [restMinutes, setRestMinutes] = useState(0);
   const [restKind, setRestKind] = useState<RestTimeKind>("unbeaufsichtigt");
@@ -231,7 +235,7 @@ export default function BookingPanel({
             {busyLoaded && <AvailabilityTimeline slot={slot} busy={busy} />}
 
             {minTooLong ? (
-              <p className="bk-error">Die Mindestdauer des Specials passt nicht in dieses Zeitfenster.</p>
+              <p className="bk-error">Die Mindestdauer an diesem Tag passt nicht in dieses Zeitfenster.</p>
             ) : (
               <div className="bk-grid">
                 <label>
