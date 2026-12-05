@@ -159,7 +159,7 @@ function BookingsAdmin() {
         <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · BUCHUNGEN</span>
         <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Buchungen verwalten</h1>
         <p style={{ color: "#aaa1ae", margin: 0 }}>
-          Anfragen bestätigen, reservieren oder ablehnen, Anzahlung und Restzahlung eintragen. <Link href="/kalender/einstellungen" style={{ color: "#d6b56a" }}>Preise &amp; Einstellungen</Link>
+          Anfragen bestätigen, reservieren oder ablehnen, Anzahlung und Restzahlung eintragen. <Link href="/kalender/terminplan" style={{ color: "#d6b56a" }}>Terminplan</Link> · <Link href="/kalender/einstellungen" style={{ color: "#d6b56a" }}>Preise &amp; Einstellungen</Link>
         </p>
       </header>
       <div style={{ maxWidth: 1440, margin: "0 auto 14px" }}>
