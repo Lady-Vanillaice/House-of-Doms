@@ -118,10 +118,18 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
   }, [cursor]);
   const today = berlinDateKey(new Date());
   const month = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric" }).format(cursor);
-  const dayWindows = windows.filter((w) => w.event_date === selected);
+  // Urlaub gilt pro Domina: Im gemeinsamen Kalender verschwinden nur ihre Zeitfenster,
+  // der Tag ist erst ganz gesperrt, wenn sonst niemand frei hat.
+  const vacationIds = (key: string) => new Set(vacations.filter((v) => key >= v.starts_on && key <= v.ends_on).map((v) => v.creator_id));
+  const windowsOn = (key: string) => {
+    const away = vacationIds(key);
+    return windows.filter((w) => w.event_date === key && !away.has(w.creator_id));
+  };
+  const dayWindows = selected ? windowsOn(selected) : [];
   const daySpecials = specials.filter((s) => s.special_date === selected);
   const dayFull = dayWindows.length > 0 && dayWindows.every((w) => w.fully_booked);
-  const onVacation = (key: string) => vacations.some((v) => key >= v.starts_on && key <= v.ends_on);
+  const onVacation = (key: string) => vacationIds(key).size > 0 && windowsOn(key).length === 0;
+  const dayAway = selected ? Array.from(vacationIds(selected)) : [];
   const dayCams = cams.filter((c) => c.cam_date === selected);
   const dayVacation = selected ? onVacation(selected) : false;
   const dayMin = Math.max(0, ...dayWindows.filter((w) => !w.fully_booked).map((w) => w.min_minutes ?? 0)) || null;
@@ -142,7 +150,7 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
         <div className="bk-month">
           {grid.map((d) => {
             const key = dayKey(d);
-            const ws = windows.filter((w) => w.event_date === key);
+            const ws = windowsOn(key);
             const sp = specials.some((s) => s.special_date === key);
             const full = ws.length > 0 && ws.every((w) => w.fully_booked);
             const modes = Array.from(new Set(ws.map((w) => w.session_mode)));
@@ -194,10 +202,10 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
                 <p>{s.description}</p>
               </div>
             ))}
-            {dayVacation && (
+            {dayAway.length > 0 && (
               <div className="bk-vacation">
-                <strong>Urlaub</strong>
-                <p>An diesem Tag sind keine Sessions möglich.</p>
+                <strong>Urlaub{!creatorId ? ` · ${dayAway.map((id) => profiles[id]?.display_name || "Domina").join(", ")}` : ""}</strong>
+                <p>{dayVacation ? "An diesem Tag sind keine Sessions möglich." : "Bei den anderen Dominas kannst du trotzdem buchen."}</p>
               </div>
             )}
             {dayCams.length > 0 && (

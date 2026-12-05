@@ -135,9 +135,9 @@ export function CashRange({ entries }: { entries: CashEntry[] }) {
 
 export function OpenBalances({ entries }: { entries: CashEntry[] }) {
   const todayKey = today();
-  // Nur feste (bestätigte) Termine – keine Anfragen, Absagen oder „wartet auf Anzahlung“.
+  // Nur feste (bestätigte oder schon stattgefundene) Termine – keine Anfragen, Absagen oder „wartet auf Anzahlung“.
   const open = entries
-    .filter((e) => e.entry_type === "income" && e.source === "booking" && e.booking_status === "confirmed" && e.status !== "cancelled" && openBalance(e) > 0)
+    .filter((e) => e.entry_type === "income" && e.source === "booking" && (e.booking_status === "confirmed" || e.booking_status === "completed") && e.status !== "cancelled" && openBalance(e) > 0)
     .sort((a, b) => (a.appointment_date || "").localeCompare(b.appointment_date || ""));
   const overdue = open.filter((e) => (e.appointment_date || "") <= todayKey);
   const upcoming = open.filter((e) => (e.appointment_date || "") > todayKey);

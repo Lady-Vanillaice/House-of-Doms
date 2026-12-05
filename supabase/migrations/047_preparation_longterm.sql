@@ -87,6 +87,20 @@ drop trigger if exists slot_bookings_prep_intake on public.slot_bookings;
 create trigger slot_bookings_prep_intake before insert on public.slot_bookings
   for each row execute function public.slot_bookings_prep_from_intake();
 
+-- Ändert sich der Gesamtpreis (z. B. Vorbereitung dazu/weg), wird „voll bezahlt“ neu berechnet.
+create or replace function public.slot_bookings_recalc_fully_paid()
+returns trigger language plpgsql as $$
+begin
+  if new.price_cents is distinct from old.price_cents then
+    new.fully_paid := new.deposit_status in ('paid','exempt','none')
+      and coalesce(new.price_cents,0) <= case when new.deposit_status = 'paid' then new.deposit_cents else 0 end + coalesce(new.rest_paid_cents,0);
+  end if;
+  return new;
+end $$;
+drop trigger if exists slot_bookings_recalc_fully_paid on public.slot_bookings;
+create trigger slot_bookings_recalc_fully_paid before update of price_cents on public.slot_bookings
+  for each row execute function public.slot_bookings_recalc_fully_paid();
+
 -- Gast bucht die Vorbereitung später dazu (eigene, noch nicht vergangene Buchung).
 create or replace function public.request_booking_preparation(p_booking_id uuid, p_package text)
 returns integer language plpgsql security definer set search_path=public as $$

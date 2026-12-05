@@ -24,7 +24,7 @@ alter table public.dom_cashbook_entries add constraint dom_cashbook_entries_sour
 -- Eine Buchung → ein Kassenbuch-Eintrag der Domina, immer mit dem aktuellen Zahlungsstand.
 create or replace function public.cashbook_sync_booking(p_booking_id uuid)
 returns void language plpgsql security definer set search_path=public as $$
-declare b public.slot_bookings; v_owner uuid; v_studio text; v_customer text; v_paid_deposit integer;
+declare b public.slot_bookings; v_owner uuid; v_studio text; v_customer text; v_paid_deposit integer; v_keep boolean;
 begin
   select * into b from public.slot_bookings where id = p_booking_id;
   if not found then return; end if;
@@ -37,6 +37,10 @@ begin
   select coalesce(nullif(p.display_name,''), b.guest_name, 'Gast') into v_customer from public.profiles p where p.id = b.requester_id;
   v_customer := coalesce(v_customer, b.guest_name, 'Gast');
   v_paid_deposit := case when b.deposit_status = 'paid' then b.deposit_cents else 0 end;
+  -- Ältere Einträge: Wurde das Geld bisher nur im Kassenbuch eingetragen (bei der Buchung steht nichts),
+  -- bleiben diese Beträge erhalten statt mit 0 überschrieben zu werden.
+  v_keep := v_paid_deposit + coalesce(b.rest_paid_cents,0) = 0 and exists(
+    select 1 from public.dom_cashbook_entries e where e.owner_id = v_owner and e.booking_id = b.id and coalesce(e.amount_cents,0) > 0);
 
   insert into public.dom_cashbook_entries(
     owner_id, entry_type, source, booking_id, payment_date, appointment_date, starts_at, ends_at, customer, studio,
@@ -58,13 +62,24 @@ begin
     b.latex_cents, b.status, b.session_type, b.duration_minutes
   )
   on conflict (owner_id, booking_id) where booking_id is not null do update set
-    payment_date = excluded.payment_date, appointment_date = excluded.appointment_date,
+    payment_date = case when v_keep then dom_cashbook_entries.payment_date else excluded.payment_date end,
+    appointment_date = excluded.appointment_date,
     starts_at = excluded.starts_at, ends_at = excluded.ends_at, customer = excluded.customer, studio = excluded.studio,
-    category = excluded.category, payment_method = excluded.payment_method,
-    planned_amount_cents = excluded.planned_amount_cents, amount_cents = excluded.amount_cents, status = excluded.status,
-    deposit_cents = excluded.deposit_cents, deposit_paid_at = excluded.deposit_paid_at, deposit_method = excluded.deposit_method,
-    deposit_exemption_reason = excluded.deposit_exemption_reason, rest_cents = excluded.rest_cents,
-    rest_paid_at = excluded.rest_paid_at, rest_method = excluded.rest_method, latex_cents = excluded.latex_cents,
+    category = excluded.category,
+    payment_method = case when v_keep then dom_cashbook_entries.payment_method else excluded.payment_method end,
+    planned_amount_cents = excluded.planned_amount_cents,
+    amount_cents = case when v_keep then dom_cashbook_entries.amount_cents else excluded.amount_cents end,
+    status = case when v_keep and excluded.status <> 'cancelled' then
+               case when dom_cashbook_entries.amount_cents >= excluded.planned_amount_cents then 'completed' else excluded.status end
+             else excluded.status end,
+    deposit_cents = case when v_keep then coalesce(dom_cashbook_entries.deposit_cents, excluded.deposit_cents) else excluded.deposit_cents end,
+    deposit_paid_at = case when v_keep then dom_cashbook_entries.deposit_paid_at else excluded.deposit_paid_at end,
+    deposit_method = case when v_keep then dom_cashbook_entries.deposit_method else excluded.deposit_method end,
+    deposit_exemption_reason = excluded.deposit_exemption_reason,
+    rest_cents = case when v_keep then dom_cashbook_entries.rest_cents else excluded.rest_cents end,
+    rest_paid_at = case when v_keep then dom_cashbook_entries.rest_paid_at else excluded.rest_paid_at end,
+    rest_method = case when v_keep then dom_cashbook_entries.rest_method else excluded.rest_method end,
+    latex_cents = excluded.latex_cents,
     booking_status = excluded.booking_status, session_type = excluded.session_type, duration_minutes = excluded.duration_minutes,
     updated_at = now();
 end $$;

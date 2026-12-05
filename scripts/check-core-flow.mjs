@@ -31,6 +31,9 @@ const checks=[
  ["calendar feed offers single and duo",read("app/api/calendar/[...token]/route.ts").includes("X-APPLE-CALENDAR-COLOR")],
  ["duo colleague can answer without account",read("app/duo/[token]/page.tsx").includes("answer_duo_request")],
  ["calendar and status images",["drawCalendarImage","drawStatusCard","Duo-Kollegin"].every(x=>read("app/kalender/bilder/page.tsx").includes(x))],
+ ["bookings conflict across midnight and manual bookings block",["p_date - 1 and p_date + 1","b.source = 'manual'"].every(x=>read("supabase/migrations/044_booking_admin.sql").includes(x))],
+ ["vacation only hides that domina in shared calendar",read("app/kalender/booking/booking-calendar.tsx").includes("windowsOn")],
+ ["price change resets fully paid",read("supabase/migrations/047_preparation_longterm.sql").includes("slot_bookings_recalc_fully_paid")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

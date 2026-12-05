@@ -77,14 +77,26 @@ returns table(s integer, e integer) language sql immutable as $$
   where not coalesce(jsonb_typeof(b.session_plan) = 'array' and jsonb_array_length(b.session_plan) > 0, false) and b.starts_at is not null;
 $$;
 
+-- Selbst eingetragene Termine blockieren immer, auch wenn die Anzahlung noch fehlt
+-- (bei Anfragen von Gästen gilt weiter die Reservierungsfrist hold_until).
+create or replace function public.booking_is_blocking(b public.slot_bookings)
+returns boolean language sql stable as $$
+  select case
+    when b.status in ('requested','confirmed') then true
+    when b.status = 'waiting_deposit' then b.source = 'manual' or (b.hold_until is not null and b.hold_until > now())
+    else false end;
+$$;
+
+-- Konflikte auch über Mitternacht: Termine vom Vortag/Folgetag werden um ±1440 Minuten verschoben mitgeprüft.
 create or replace function public.booking_conflicts(
   p_creator uuid, p_date date, p_start integer, p_end integer, p_buffer integer, p_exclude uuid default null
 ) returns boolean language sql security definer set search_path=public stable as $$
   select exists(
     select 1 from public.slot_bookings b, lateral public.booking_block_ranges(b) r
-    where b.creator_id = p_creator and b.event_date = p_date and b.id is distinct from p_exclude
+    where b.creator_id = p_creator and b.event_date between p_date - 1 and p_date + 1 and b.id is distinct from p_exclude
       and public.booking_is_blocking(b)
-      and p_start < r.e + coalesce(p_buffer,0) and p_end > r.s - coalesce(p_buffer,0)
+      and p_start < r.e + (b.event_date - p_date) * 1440 + coalesce(p_buffer,0)
+      and p_end > r.s + (b.event_date - p_date) * 1440 - coalesce(p_buffer,0)
   );
 $$;
 
@@ -110,7 +122,16 @@ begin
       s.buffer_minutes
     from public.slot_bookings b, lateral public.booking_block_ranges(b) r
     where b.creator_id = s.creator_id and b.event_date = s.event_date and public.booking_is_blocking(b)
-    order by r.s;
+    union all
+    -- Termine vom Vortag, die über Mitternacht in diesen Tag reichen
+    select public.booking_minutes_time(0), public.booking_minutes_time(r.e - 1440),
+      case when b.status = 'confirmed' then case when b.session_type = 'single' then 'single_only' else 'booked' end
+           when b.status = 'waiting_deposit' then 'reserved'
+           else 'requested' end,
+      s.buffer_minutes
+    from public.slot_bookings b, lateral public.booking_block_ranges(b) r
+    where b.creator_id = s.creator_id and b.event_date = s.event_date - 1 and public.booking_is_blocking(b) and r.e > 1440
+    order by 1;
 end $$;
 grant execute on function public.get_window_busy(uuid) to anon, authenticated;
 
