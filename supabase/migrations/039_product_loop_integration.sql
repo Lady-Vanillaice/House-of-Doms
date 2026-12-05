@@ -51,7 +51,7 @@ grant execute on function public.toggle_creator_follow(uuid) to authenticated;
 create or replace function public.get_member_hub()
 returns table(kind text,item_id text,title text,subtitle text,status text,href text,event_at timestamptz)
 language sql security definer set search_path=public stable as $$
- select 'session',s.id::text,coalesce(s.creator_name,'Creator'),coalesce(s.session_type,'Session'),s.status,'/sessions',s.requested_date::timestamp+s.requested_time
+ select 'session',s.id::text,coalesce(s.creator_name,'Creator'),coalesce(s.session_type,'Session'),s.status,'/sessions',s.requested_date::timestamp+s.requested_time as event_at
  from public.session_requests s where s.requester_id=auth.uid()
  union all
  select 'membership',hs.id::text,sp.name,coalesce(dp.display_name,'Creator'),hs.status,'/abonnements',hs.created_at
@@ -79,7 +79,7 @@ grant execute on function public.get_creator_hub_metrics() to authenticated;
 create or replace function public.get_my_financial_ledger()
 returns table(kind text,reference_id uuid,label text,amount_cents integer,status text,occurred_at timestamptz)
 language sql security definer set search_path=public stable as $$
- select 'content',mp.id,cm.title,mp.price_cents,mp.status,coalesce(mp.paid_at,mp.created_at)
+ select 'content',mp.id,cm.title,mp.price_cents,mp.status,coalesce(mp.paid_at,mp.created_at) as occurred_at
  from public.creator_media_purchases mp join public.creator_media cm on cm.id=mp.media_id where cm.owner_id=auth.uid()
  union all
  select 'membership',hs.id,sp.name,sp.price_cents,hs.status,hs.created_at

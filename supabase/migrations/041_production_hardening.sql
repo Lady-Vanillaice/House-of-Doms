@@ -12,13 +12,13 @@ $$;
 grant execute on function public.is_creator_user(uuid) to authenticated;
 
 create or replace function public.is_dom_user(user_id uuid)
-returns boolean language sql stable security definer set search_path=public as $
+returns boolean language sql stable security definer set search_path=public as $$
   select exists(select 1 from public.profiles p where p.id=user_id and p.role::text in ('dom','domina','switch'));
-$;
+$$;
 create or replace function public.is_sub_user(user_id uuid)
-returns boolean language sql stable security definer set search_path=public as $
+returns boolean language sql stable security definer set search_path=public as $$
   select exists(select 1 from public.profiles p where p.id=user_id and p.role::text in ('sub','sklave','switch'));
-$;
+$$;
 grant execute on function public.is_dom_user(uuid) to authenticated;
 grant execute on function public.is_sub_user(uuid) to authenticated;
 
@@ -257,7 +257,7 @@ grant execute on function public.save_creator_media_secure(uuid,text,text,text,t
 
 create or replace function public.get_creator_media_private_ref(p_media_id uuid)
 returns table(storage_bucket text,storage_path text)
-language sql security definer set search_path=public stable as $
+language sql security definer set search_path=public stable as $$
  select m.storage_bucket,m.storage_path
  from public.creator_media m
  where m.id=p_media_id and m.is_published=true and m.storage_bucket='creator-private-media' and nullif(m.storage_path,'') is not null
@@ -270,7 +270,7 @@ language sql security definer set search_path=public stable as $
        and (s.current_period_end is null or s.current_period_end>now())
    ))
  );
-$;
+$$;
 grant execute on function public.get_creator_media_private_ref(uuid) to authenticated;
 
 drop function if exists public.get_creator_media_for_site_v2(text);
