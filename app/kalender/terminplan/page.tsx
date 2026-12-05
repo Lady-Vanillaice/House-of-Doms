@@ -121,7 +121,7 @@ export default function TerminplanPage() {
           <Link href="/kalender" style={{ color: "#d6b56a", textDecoration: "none" }}>← Kalender</Link>
           <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · TERMINPLAN</span>
           <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Mein Terminplan</h1>
-          <p style={{ color: "#aaa1ae", margin: 0 }}>Alle bestätigten und reservierten Termine nach Tag und Uhrzeit. <Link href="/kalender/buchungen" style={{ color: "#d6b56a" }}>Buchungen verwalten</Link></p>
+          <p style={{ color: "#aaa1ae", margin: 0 }}>Alle bestätigten und reservierten Termine nach Tag und Uhrzeit. <Link href="/kalender/buchungen" style={{ color: "#d6b56a" }}>Buchungen verwalten</Link> · <Link href="/kalender/zusatzpakete" style={{ color: "#d6b56a" }}>Heute zu tun (Vorbereitung &amp; Langzeiterziehung)</Link> · <Link href="/kalender/kunden" style={{ color: "#d6b56a" }}>Kunden</Link></p>
         </header>
         {msg && <p className="bk-card">{msg}</p>}
 

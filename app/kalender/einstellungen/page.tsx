@@ -17,6 +17,7 @@ import {
   PriceEntry,
 } from "../../../lib/booking/pricing";
 import "../booking/booking.css";
+import { CreatorExtras, LONGTERM_PACKAGES, normalizeExtras, PREP_MIN_DAYS, PREP_PACKAGES, prepMessagesLabel } from "../../../lib/booking/extras";
 
 type WaitlistEntry = { id: string; waitlist_date: string; name: string; email: string; available_from: string; available_to: string; status: "waiting" | "contacted"; created_at: string };
 
@@ -254,6 +255,7 @@ export default function BookingSettingsPage() {
           <Specials uid={uid} specials={specials} reload={load} setMsg={setMsg} />
           <Vacations uid={uid} setMsg={setMsg} />
           <CamTimes uid={uid} setMsg={setMsg} />
+          <ExtrasSettings uid={uid} setMsg={setMsg} />
           <Waitlist entries={waitlist} reload={load} setMsg={setMsg} />
           <p className="bk-hint">Beispielrechnung mit deinen Preisen: 60 Min. Single = {eur(normalizePrices(settings.session_prices).find((p) => p.minutes === 60)?.price_cents ?? settings.hourly_price_cents)}, 60 Min. Duo = {eur(settings.duo_hourly_price_cents * 2)}.</p>
         </div>
@@ -465,6 +467,59 @@ function CamTimes({ uid, setMsg }: { uid: string; setMsg: (m: string) => void })
         </div>
         <button className="bk-primary" style={{ alignSelf: "flex-start" }}>Cam-Zeit speichern</button>
       </form>
+    </section>
+  );
+}
+
+/** Zusatz-Pakete: Vorbereitung und Langzeiterziehung an/aus, Preise pro Domina. */
+function ExtrasSettings({ uid, setMsg }: { uid: string; setMsg: (m: string) => void }) {
+  const [ex, setEx] = useState<CreatorExtras | null>(null);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    if (!uid) return;
+    void createClient().rpc("get_creator_extras", { p_creator_id: uid }).then(({ data }) => setEx(normalizeExtras((data || [])[0])));
+  }, [uid]);
+  if (!ex) return null;
+  const euro = (c: number | undefined) => String(Math.round(Number(c ?? 0) / 100));
+  const cents = (v: string) => Math.max(0, Math.round(Number(v.replace(",", ".")) * 100) || 0);
+  async function save() {
+    if (!ex) return;
+    setSaving(true);
+    const { error } = await createClient().from("domina_extras_settings").upsert({ creator_id: uid, ...ex, updated_at: new Date().toISOString() });
+    setSaving(false);
+    setMsg(error ? error.message : "Zusatz-Pakete gespeichert.");
+  }
+  return (
+    <section className="bk-card" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <span className="bk-eyebrow">ZUSATZ-PAKETE</span>
+      <label className="bk-check"><input type="checkbox" checked={ex.prep_enabled} onChange={(e) => setEx({ ...ex, prep_enabled: e.target.checked })} /><span>Vorbereitung anbieten: Bilder/Sprachnachrichten bis zur Session (ab {PREP_MIN_DAYS} Tagen vor dem Termin buchbar)</span></label>
+      {ex.prep_enabled && (
+        <div className="bk-grid">
+          {PREP_PACKAGES.map((p) => (
+            <label key={p.key}>{p.key} · {prepMessagesLabel(p.perWeek)} · € pro Woche
+              <input inputMode="decimal" value={euro(ex.prep_prices[p.key])} onChange={(e) => setEx({ ...ex, prep_prices: { ...ex.prep_prices, [p.key]: cents(e.target.value) } })} />
+            </label>
+          ))}
+        </div>
+      )}
+      {ex.prep_enabled && <p className="bk-hint" style={{ margin: 0 }}>Preis = Wochenpreis anteilig nach Tagen bis zum Termin, mindestens eine Woche, auf volle 5 € gerundet. 0 € blendet ein Paket aus.</p>}
+      <label className="bk-check"><input type="checkbox" checked={ex.longterm_enabled} onChange={(e) => setEx({ ...ex, longterm_enabled: e.target.checked })} /><span>Langzeiterziehung auf meiner Buchungsseite anbieten</span></label>
+      {ex.longterm_enabled && (
+        <>
+          <div className="bk-grid">
+            {LONGTERM_PACKAGES.map((p) => (
+              <label key={p.key}>{p.key} · {p.perWeek} Aufgabe{p.perWeek === 1 ? "" : "n"}/Woche · € pro Monat
+                <input inputMode="decimal" value={euro(ex.longterm_prices[p.key])} onChange={(e) => setEx({ ...ex, longterm_prices: { ...ex.longterm_prices, [p.key]: cents(e.target.value) } })} />
+              </label>
+            ))}
+          </div>
+          <label>Hinweis unter den Paketen (optional)
+            <textarea rows={2} maxLength={2000} value={ex.longterm_note} onChange={(e) => setEx({ ...ex, longterm_note: e.target.value })} placeholder="z. B. Weitere Cam-Sessions: 50 € pro Session (5–10 Minuten). Bezahlt wird immer im Voraus." />
+          </label>
+        </>
+      )}
+      <button type="button" className="bk-primary" disabled={saving} onClick={() => void save()}>{saving ? "Speichert …" : "Zusatz-Pakete speichern"}</button>
+      <p className="bk-hint" style={{ margin: 0 }}>Kunden mit Vorbereitung und Langzeiterziehung verwaltest du unter <a href="/kalender/zusatzpakete" style={{ color: "#d6b56a" }}>Zusatz-Pakete</a>.</p>
     </section>
   );
 }

@@ -24,6 +24,9 @@ const checks=[
  ["cashbook has open list, cash range and travel log",["OpenBalances","CashRange","TravelLog","gift_purchase"].every(x=>read("app/kassenbuch/page.tsx").includes(x))],
  ["customer list migration present",read("supabase/migrations/046_customers.sql").includes("get_my_customers")],
  ["customer list has safety, contact and visits",["safeword","get_my_customer_bookings","Nachricht schreiben","Stammkunden"].every(x=>read("app/kalender/kunden/page.tsx").includes(x))],
+ ["preparation and longterm migration present",["prep_price_cents","dom_longterm_payments","dom_task_ideas"].every(x=>read("supabase/migrations/047_preparation_longterm.sql").includes(x))],
+ ["booking form offers preparation",read("app/kalender/booking/booking-panel.tsx").includes("prep_package")],
+ ["extras page shows today, preparation and longterm",["prepDates","longtermTaskDates","Heute"].every(x=>read("app/kalender/zusatzpakete/page.tsx").includes(x))],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

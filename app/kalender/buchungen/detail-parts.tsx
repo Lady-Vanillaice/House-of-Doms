@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { createClient } from "../../../lib/supabase/client";
 import { berlinDateKey, eur, EXEMPTION_LABELS, ExemptionReason, formatDateLong, hm } from "../../../lib/booking/pricing";
+import { formatTaskDate, PREP_PACKAGES, prepDates } from "../../../lib/booking/extras";
 import {
   defaultDrafts,
   draftsToPlan,
@@ -417,5 +418,64 @@ export function ManualBookingForm({ onDone }: { onDone: (msg: string) => Promise
         <button type="button" className="bk-primary" style={ghost} onClick={() => setOpen(false)}>Abbrechen</button>
       </div>
     </form>
+  );
+}
+
+/* ------------------------------------------------------------------ Vorbereitung */
+const PREP_STATUS_LABEL: Record<string, string> = { requested: "Angefragt – starten, sobald bezahlt", active: "Läuft", done: "Abgeschlossen" };
+
+/** Vorbereitung (Zusatz-Paket) an der Buchung: nach Zahlung starten, Paket/Preis ändern, entfernen. */
+export function PrepAdmin({ bookingId, eventDate, reload }: { bookingId: string; eventDate: string; reload: (msg: string) => Promise<void> }) {
+  const [info, setInfo] = useState<{ prep_package: string | null; prep_cents: number; prep_status: string | null; prep_from: string | null } | null>(null);
+  const [pkg, setPkg] = useState("Basis");
+  const [price, setPrice] = useState("");
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    void createClient()
+      .from("slot_bookings")
+      .select("prep_package,prep_cents,prep_status,prep_from")
+      .eq("id", bookingId)
+      .maybeSingle()
+      .then(({ data }) => {
+        setInfo(data as typeof info);
+        if (data?.prep_package) {
+          setPkg(data.prep_package);
+          setPrice(((data.prep_cents || 0) / 100).toFixed(2).replace(".", ","));
+        }
+      });
+  }, [bookingId]);
+  async function run(action: string, extra: Record<string, unknown> = {}, msg = "Gespeichert.") {
+    setErr("");
+    const { error } = await createClient().rpc("creator_set_preparation", { p_booking_id: bookingId, p_action: action, ...extra });
+    if (error) return setErr(error.message);
+    await reload(msg);
+  }
+  if (!info) return null;
+  const dates = info.prep_package ? prepDates(info.prep_package, info.prep_from ?? berlinDateKey(new Date()), eventDate) : [];
+  return (
+    <div className="bk-details" style={{ padding: 12 }}>
+      <span className="bk-eyebrow">VORBEREITUNG</span>
+      {info.prep_package ? (
+        <>
+          <p className="bk-hint">
+            Paket {info.prep_package} · {eur(info.prep_cents)} (im Gesamtpreis enthalten) · {PREP_STATUS_LABEL[info.prep_status ?? ""] ?? info.prep_status}
+          </p>
+          {dates.length > 0 && <p className="bk-hint">Nachrichten-Tage: {dates.map(formatTaskDate).join(", ")}</p>}
+        </>
+      ) : (
+        <p className="bk-hint">Keine Vorbereitung gebucht. Du kannst sie hier eintragen, z. B. nach Absprache per Nachricht.</p>
+      )}
+      <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap", marginTop: 8 }}>
+        <label>Paket
+          <select value={pkg} onChange={(e) => setPkg(e.target.value)}>{PREP_PACKAGES.map((p) => <option key={p.key}>{p.key}</option>)}</select>
+        </label>
+        <label style={{ minWidth: 140 }}>Preis in € (leer = automatisch)<input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" /></label>
+        <button type="button" className="bk-primary" onClick={() => void run("set", { p_package: pkg, p_cents: price.trim() ? toCents(price) : null })}>{info.prep_package ? "Ändern" : "Eintragen"}</button>
+        {info.prep_package && info.prep_status === "requested" && <button type="button" className="bk-primary" onClick={() => void run("start", {}, "Vorbereitung gestartet.")}>Bezahlt – starten</button>}
+        {info.prep_package && info.prep_status === "active" && <button type="button" className="bk-status" style={{ cursor: "pointer" }} onClick={() => void run("done", {}, "Vorbereitung abgeschlossen.")}>Abschließen</button>}
+        {info.prep_package && <button type="button" className="bk-status" style={{ cursor: "pointer" }} onClick={() => void run("remove", {}, "Vorbereitung entfernt.")}>Entfernen</button>}
+      </div>
+      {err && <p className="bk-error">{err}</p>}
+    </div>
   );
 }

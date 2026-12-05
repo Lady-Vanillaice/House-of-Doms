@@ -18,7 +18,7 @@ import {
 } from "../../../lib/booking/pricing";
 import { minutesToHm, phaseDisplay, type PlanPhase } from "../../../lib/booking/session-plan";
 import { customerKeyOf } from "../../../lib/booking/customers";
-import { CustomerHistory, LatexSurcharge, LocationEditor, ManualBookingForm, PlanEditor, Reschedule, SessionClosure } from "./detail-parts";
+import { PrepAdmin, CustomerHistory, LatexSurcharge, LocationEditor, ManualBookingForm, PlanEditor, Reschedule, SessionClosure } from "./detail-parts";
 import "../booking/booking.css";
 
 type Row = {
@@ -398,6 +398,7 @@ function Detail({ row, holdHours, act, reload }: { row: Row; holdHours: number; 
             </div>
           )}
           <LatexSurcharge cents={row.latex_cents} act={act} />
+          <PrepAdmin bookingId={row.id} eventDate={row.event_date} reload={reload} />
         </>
       )}
 

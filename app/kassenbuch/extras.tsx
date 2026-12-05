@@ -74,7 +74,7 @@ export function cashItems(entries: CashEntry[], from: string, to: string) {
 }
 
 export const sourceLabel = (s: string) =>
-  ({ booking: "Buchung", manual: "Manuell", money_slave: "Zahlsklave", studio_rent: "Studiomiete", tribute: "Tribute", store: "Store", gift: "Geschenk", gift_purchase: "Geschenkkauf" } as Record<string, string>)[s] || s;
+  ({ booking: "Buchung", manual: "Manuell", money_slave: "Zahlsklave", studio_rent: "Studiomiete", tribute: "Tribute", store: "Store", gift: "Geschenk", gift_purchase: "Geschenkkauf", longterm: "Langzeiterziehung" } as Record<string, string>)[s] || s;
 
 /** Monatszahlen wie bei Lady Vanillaice: Anzahlungen und Restzahlungen nach Zahlungsdatum im Monat. */
 export function monthTotals(entries: CashEntry[], month: string) {

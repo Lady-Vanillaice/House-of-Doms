@@ -7,6 +7,7 @@ import { createClient } from "../../../lib/supabase/client";
 import BookingCalendar from "../../kalender/booking/booking-calendar";
 import MyBookings from "../../kalender/booking/my-bookings";
 import { BookingProfile, durationLabel, eur, normalizePrices } from "../../../lib/booking/pricing";
+import { CreatorExtras, LONGTERM_PACKAGES, normalizeExtras, PREP_MIN_DAYS, PREP_PACKAGES, prepMessagesLabel } from "../../../lib/booking/extras";
 import "../../kalender/booking/booking.css";
 
 type Site = { owner_id: string; slug: string; display_name: string; headline: string; location_text: string };
@@ -18,6 +19,7 @@ export default function PublicBookingPage() {
   const [profile, setProfile] = useState<BookingProfile | null>(null);
   const [loggedIn, setLoggedIn] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [extras, setExtras] = useState<CreatorExtras | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -37,6 +39,8 @@ export default function PublicBookingPage() {
         const { data: rows } = await supabase.rpc("get_creator_booking_profile", { p_creator_id: found.owner_id });
         const row = (rows || [])[0] as BookingProfile | undefined;
         if (row) setProfile({ ...row, session_prices: normalizePrices(row.session_prices) });
+        const { data: ex } = await supabase.rpc("get_creator_extras", { p_creator_id: found.owner_id });
+        setExtras(normalizeExtras((ex || [])[0]));
       }
       setLoading(false);
     })();
@@ -68,6 +72,7 @@ export default function PublicBookingPage() {
           <BookingCalendar creatorId={site.owner_id} loginNext={`/buchen/${slug}`} />
           {loggedIn && <MyBookings />}
           {profile && <PriceList profile={profile} />}
+          {extras && (extras.prep_enabled || extras.longterm_enabled) && <ExtraPackages extras={extras} ownerId={site.owner_id} loggedIn={loggedIn} slug={slug} />}
         </>
       )}
     </main>
@@ -108,5 +113,47 @@ function PriceList({ profile }: { profile: BookingProfile }) {
               : "Nach der Bestätigung wird eine Anzahlung fällig, der Rest wird vor Ort bezahlt."}
       </p>
     </section>
+  );
+}
+
+/** Zusatz-Pakete wie bei Lady Vanillaice: Vorbereitung bis zur Session und Langzeiterziehung. */
+function ExtraPackages({ extras, ownerId, loggedIn, slug }: { extras: CreatorExtras; ownerId: string; loggedIn: boolean; slug: string }) {
+  const contact = loggedIn ? `/kammer?contact=${ownerId}` : `/anmelden?next=/buchen/${slug}`;
+  return (
+    <>
+      {extras.prep_enabled && (
+        <section className="bk-card" style={{ maxWidth: 1440, margin: "18px auto 0" }}>
+          <span className="bk-eyebrow">VORBEREITUNG BIS ZUR SESSION</span>
+          <p className="bk-hint">Bis zu deinem Termin bekommst du Bilder und Sprachnachrichten zur Einstimmung. Buchbar ab {PREP_MIN_DAYS} Tagen vor dem Termin, direkt bei der Anfrage oder später unter „Meine Buchungen“. Der Preis richtet sich nach den Tagen bis zur Session (mindestens eine Woche).</p>
+          <div className="bk-pkg-grid">
+            {PREP_PACKAGES.filter((p) => Number(extras.prep_prices[p.key] ?? 0) > 0).map((p) => (
+              <div key={p.key} className="bk-pkg">
+                <span>{p.key}</span>
+                <strong>{eur(Number(extras.prep_prices[p.key]))}</strong>
+                <span className="bk-hint" style={{ margin: 0 }}>pro Woche · {prepMessagesLabel(p.perWeek)}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {extras.longterm_enabled && (
+        <section className="bk-card" style={{ maxWidth: 1440, margin: "18px auto 0" }}>
+          <span className="bk-eyebrow">LANGZEITERZIEHUNG</span>
+          <p className="bk-hint">Erziehung über Wochen und Monate. Bezahlt wird im Voraus, vor dem Start besprechen wir Tabus, Grenzen und Safeword.</p>
+          <div className="bk-pkg-grid">
+            {LONGTERM_PACKAGES.filter((p) => Number(extras.longterm_prices[p.key] ?? 0) > 0).map((p) => (
+              <div key={p.key} className={`bk-pkg ${p.key === "Premium" ? "hl" : ""}`}>
+                <span>{p.key}</span>
+                <strong>{eur(Number(extras.longterm_prices[p.key]))}</strong>
+                <span className="bk-hint" style={{ margin: 0 }}>pro Monat</span>
+                <ul>{p.items.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+          {extras.longterm_note && <p className="bk-hint" style={{ whiteSpace: "pre-wrap" }}>{extras.longterm_note}</p>}
+          <Link href={contact} className="bk-primary" style={{ display: "inline-block", marginTop: 12, textDecoration: "none" }}>{loggedIn ? "Langzeiterziehung anfragen" : "Anmelden und anfragen"}</Link>
+        </section>
+      )}
+    </>
   );
 }

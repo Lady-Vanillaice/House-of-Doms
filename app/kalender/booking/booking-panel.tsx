@@ -21,6 +21,7 @@ import {
   SessionType,
   toMinutes,
 } from "../../../lib/booking/pricing";
+import { berlinToday, CreatorExtras, daysBetween, normalizeExtras, PREP_MIN_DAYS, PREP_PACKAGES, prepMessagesLabel, prepPriceCents } from "../../../lib/booking/extras";
 import "./booking.css";
 
 type DurationChoice = number | "ganztags" | "custom";
@@ -96,6 +97,8 @@ export default function BookingPanel({
   const [restOpen, setRestOpen] = useState(false);
   const [restMinutes, setRestMinutes] = useState(0);
   const [restKind, setRestKind] = useState<RestTimeKind>("unbeaufsichtigt");
+  const [extras, setExtras] = useState<CreatorExtras | null>(null);
+  const [prepPackage, setPrepPackage] = useState("");
   const [age, setAge] = useState(false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -115,6 +118,12 @@ export default function BookingPanel({
     };
   }, [slot.id]);
 
+  useEffect(() => {
+    void createClient()
+      .rpc("get_creator_extras", { p_creator_id: profile.creator_id })
+      .then(({ data }) => setExtras(normalizeExtras((data || [])[0])));
+  }, [profile.creator_id]);
+
   const duration =
     durationChoice === "ganztags" ? windowMinutes : durationChoice === "custom" ? Math.max(15, Math.round(customMinutes / 15) * 15) : durationChoice;
   const startTimes = useMemo(() => availableStartTimes(slot, busy, duration), [slot, busy, duration]);
@@ -127,8 +136,12 @@ export default function BookingPanel({
   const effectiveRest = restAllowed && restOpen ? Math.min(restMinutes, duration) : 0;
   const sessionPrice = sessionPriceCents(profile, duration, effectiveType);
   const restPrice = restTimePriceCents(profile, effectiveRest, restKind);
-  const total = sessionPrice + restPrice;
-  const deposit = depositPreviewCents(profile, total);
+  // Vorbereitung bis zur Session (Zusatz-Paket, nur wenn der Termin mindestens 3 Tage entfernt ist).
+  const prepDays = daysBetween(berlinToday(), slot.event_date);
+  const prepAllowed = Boolean(extras?.prep_enabled) && prepDays >= PREP_MIN_DAYS;
+  const prepPrice = prepAllowed && prepPackage ? prepPriceCents(Number(extras?.prep_prices[prepPackage as "Basis"] ?? 0), prepDays) : 0;
+  const total = sessionPrice + restPrice + prepPrice;
+  const deposit = depositPreviewCents(profile, total - prepPrice);
   const minTooLong = minMinutes != null && minMinutes > windowMinutes;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -151,6 +164,7 @@ export default function BookingPanel({
       const value = text(key);
       if (value) intake[key] = value;
     }
+    if (prepAllowed && prepPackage) intake.prep_package = prepPackage;
     if (durationChoice === "ganztags") intake.duration_choice = "Ganztags";
     if (durationChoice === "custom") intake.duration_choice = "Individuell";
     setSaving(true);
@@ -308,6 +322,26 @@ export default function BookingPanel({
               </details>
             )}
 
+            {prepAllowed && (
+              <details className="bk-details" open={Boolean(prepPackage)}>
+                <summary>+ Vorbereitung bis zur Session (optional)</summary>
+                <p>Bis zu deinem Termin bekommst du Bilder und Sprachnachrichten zur Einstimmung. Der Preis richtet sich nach den Tagen bis zur Session ({prepDays} Tage) und startet nach der Zahlung.</p>
+                <div className="bk-prep-options">
+                  <label className={!prepPackage ? "active" : ""}><input type="radio" name="prep" checked={!prepPackage} onChange={() => setPrepPackage("")} /> Keine Vorbereitung</label>
+                  {PREP_PACKAGES.map((p) => {
+                    const weekly = Number(extras?.prep_prices[p.key] ?? 0);
+                    if (!weekly) return null;
+                    return (
+                      <label key={p.key} className={prepPackage === p.key ? "active" : ""}>
+                        <input type="radio" name="prep" checked={prepPackage === p.key} onChange={() => setPrepPackage(p.key)} />
+                        <b>{p.key}</b> · {prepMessagesLabel(p.perWeek)} · <b>{eur(prepPriceCents(weekly, prepDays))}</b>
+                      </label>
+                    );
+                  })}
+                </div>
+              </details>
+            )}
+
             <div className="bk-intake">
               <span className="bk-eyebrow">VORAB-INFOS</span>
               <label>Spielwelt / Thema<input name="play_world" maxLength={200} /></label>
@@ -330,6 +364,7 @@ export default function BookingPanel({
             <div className="bk-summary">
               <div><span>Session ({effectiveType === "duo" ? "Duo" : "Single"}, {duration} Min.)</span><b>{eur(sessionPrice)}</b></div>
               {effectiveRest > 0 && <div><span>Liegezeit {effectiveRest} Min. · {restKind}</span><b>{eur(restPrice)}</b></div>}
+              {prepPrice > 0 && <div><span>Vorbereitung {prepPackage}</span><b>{eur(prepPrice)}</b></div>}
               <div className="total"><span>Gesamt</span><b>{eur(total)}</b></div>
               {deposit == null ? (
                 <small>Die Höhe der Anzahlung legt {profile.display_name} bei der Bestätigung fest. Der Rest wird vor Ort bezahlt.</small>
