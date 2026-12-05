@@ -112,3 +112,6 @@
 .bk-extra p{margin:0;font-size:13px}.bk-extra strong{font:20px Georgia,serif}.bk-extra small{color:var(--bk-muted);font-size:12px}
 .bk-badge.content{border-color:rgba(127,214,154,.6);color:#7fd69a}
 @media (max-width:900px){.bk-day .bk-tags{display:none}.bk-admin-layout{grid-template-columns:1fr}.bk-calendar{grid-template-columns:1fr}.bk-day{min-height:56px;padding:6px}.bk-day small{display:none}.bk-mine-row{grid-template-columns:1fr}.bk-mine-status{align-items:flex-start;flex-direction:row}}
+.bk-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--bk-line)}
+.bk-tabs button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--bk-muted);padding:10px 12px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer}
+.bk-tabs button.active{color:var(--bk-gold);border-bottom-color:var(--bk-gold)}

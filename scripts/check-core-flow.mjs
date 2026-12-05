@@ -17,6 +17,8 @@ const checks=[
  ["public site links to booking page",read("app/d/[slug]/page.tsx").includes("/buchen/")],
  ["calendar extras migration present",read("supabase/migrations/043_calendar_extras.sql").includes("domina_vacations")],
  ["public calendar shows vacation, cam and extra time",["domina_vacations","calendar_cam_times","min_minutes"].every(x=>read("app/kalender/booking/booking-calendar.tsx").includes(x))],
+ ["booking admin migration present",read("supabase/migrations/044_booking_admin.sql").includes("creator_create_manual_booking")],
+ ["booking detail has plan, reschedule and closing",["PlanEditor","Reschedule","SessionClosure","ManualBookingForm"].every(x=>read("app/kalender/buchungen/page.tsx").includes(x))],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

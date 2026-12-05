@@ -16,6 +16,8 @@ import {
   holdRemaining,
   STATUS_LABELS,
 } from "../../../lib/booking/pricing";
+import { minutesToHm, phaseDisplay, type PlanPhase } from "../../../lib/booking/session-plan";
+import { CustomerHistory, LatexSurcharge, LocationEditor, ManualBookingForm, PlanEditor, Reschedule, SessionClosure } from "./detail-parts";
 import "../booking/booking.css";
 
 type Row = {
@@ -50,6 +52,15 @@ type Row = {
   intake: Record<string, string> | null;
   requested_at: string;
   updated_at: string;
+  requester_id: string | null;
+  source: "platform" | "manual";
+  guest_email: string | null;
+  guest_contact: string | null;
+  session_plan: PlanPhase[] | null;
+  latex_cents: number;
+  private_location: { name?: string; address?: string; notes?: string } | null;
+  session_report: Record<string, string> | null;
+  completed_at: string | null;
 };
 
 type Tab = "open" | "deposit" | "confirmed" | "archive";
@@ -66,6 +77,8 @@ const INTAKE_LABELS: Record<string, string> = {
   alt_date: "Ausweichtermin Datum",
   alt_time: "Ausweichtermin Uhrzeit",
   alt_note: "Ausweichtermin Hinweis",
+  outfit: "Outfit",
+  source: "Woher",
 };
 const euroInput = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
 const toCents = (value: string) => Math.round(Number(value.replace(",", ".") || 0) * 100);
@@ -149,6 +162,9 @@ function BookingsAdmin() {
           Anfragen bestätigen, reservieren oder ablehnen, Anzahlung und Restzahlung eintragen. <Link href="/kalender/einstellungen" style={{ color: "#d6b56a" }}>Preise &amp; Einstellungen</Link>
         </p>
       </header>
+      <div style={{ maxWidth: 1440, margin: "0 auto 14px" }}>
+        <ManualBookingForm onDone={async (m) => { setMsg(m); await load(); }} />
+      </div>
       {msg && <p className="bk-card" style={{ maxWidth: 1440, margin: "0 auto 14px" }}>{msg}</p>}
       <div className="bk-admin bk-admin-layout">
         <aside className="bk-card" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -177,19 +193,37 @@ function BookingsAdmin() {
             >
               <div>
                 <strong>{r.event_date.split("-").reverse().join(".")} · {hm(r.starts_at)}–{hm(r.ends_at)}</strong>
-                <span>{r.requester_name} · {r.session_type === "duo" ? "Duo" : "Single"}{r.rest_time_minutes > 0 ? " · Liegezeit" : ""}</span>
+                <span>{r.requester_name} · {r.session_type === "duo" ? "Duo" : "Single"}{r.rest_time_minutes > 0 ? " · Liegezeit" : ""}{r.source === "manual" ? " · extern" : ""}</span>
               </div>
               <em className={`bk-status ${r.status}`}>{STATUS_LABELS[r.status] ?? r.status}</em>
             </button>
           ))}
         </aside>
-        {current ? <Detail key={`${current.id}-${current.updated_at}`} row={current} holdHours={holdHours} act={act} /> : <section className="bk-card">Wähle links eine Buchung.</section>}
+        {current ? <Detail key={`${current.id}-${current.updated_at}`} row={current} holdHours={holdHours} act={act} reload={async (m) => { setMsg(m); await load(); }} /> : <section className="bk-card">Wähle links eine Buchung.</section>}
       </div>
     </main>
   );
 }
 
-function Detail({ row, holdHours, act }: { row: Row; holdHours: number; act: (action: string, extra?: Record<string, unknown>) => Promise<void> }) {
+type DetailTab = "overview" | "schedule" | "payment" | "customer" | "place" | "closing";
+const DETAIL_TABS: Array<[DetailTab, string]> = [["overview", "Überblick"], ["schedule", "Ablauf"], ["payment", "Zahlung"], ["customer", "Kunde"], ["place", "Ort"], ["closing", "Abschluss"]];
+
+function Detail({ row, holdHours, act, reload }: { row: Row; holdHours: number; act: (action: string, extra?: Record<string, unknown>) => Promise<void>; reload: (msg: string) => Promise<void> }) {
+  const [view, setView] = useState<DetailTab>(() => {
+    try {
+      return (sessionStorage.getItem("hod-booking-tab") as DetailTab) || "overview";
+    } catch {
+      return "overview";
+    }
+  });
+  const choose = (t: DetailTab) => {
+    setView(t);
+    try {
+      sessionStorage.setItem("hod-booking-tab", t);
+    } catch {
+      /* egal */
+    }
+  };
   const [deposit, setDeposit] = useState(euroInput(row.deposit_cents));
   const [depositMethod, setDepositMethod] = useState(row.deposit_method || "");
   const [depositDate, setDepositDate] = useState(row.deposit_paid_at || berlinDateKey(new Date()));
@@ -202,6 +236,7 @@ function Detail({ row, holdHours, act }: { row: Row; holdHours: number; act: (ac
   const hold = holdRemaining(row.hold_until);
   const depositCents = toCents(deposit);
   const intake = Object.entries(row.intake || {}).filter(([, v]) => v);
+  const active = ["requested", "waiting_deposit", "confirmed", "booked"].includes(row.status);
 
   return (
     <section className="bk-card" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -213,125 +248,199 @@ function Detail({ row, holdHours, act }: { row: Row; holdHours: number; act: (ac
             {row.requester_name} · {row.session_type === "duo" ? `Duo${row.duo_partner ? ` mit ${row.duo_partner}` : ""}` : "Single"} · {row.duration_minutes ?? "?"} Min. · {row.studio_name}
           </p>
           {row.rest_time_minutes > 0 && <p style={{ margin: "6px 0 0", color: "#d6b56a" }}>Liegezeit: {row.rest_time_minutes} Minuten · {row.rest_time_kind}</p>}
+          {row.session_plan?.length ? <p style={{ margin: "6px 0 0", color: "#aaa1ae", fontSize: 13 }}>Ablauf: {row.session_plan.map((p) => `${minutesToHm(p.start)}–${minutesToHm(p.end)} ${phaseDisplay(p)}`).join(" | ")}</p> : null}
+          {row.source === "manual" && <p style={{ margin: "6px 0 0", color: "#aaa1ae", fontSize: 13 }}>Externer Termin{row.guest_email ? ` · ${row.guest_email}` : ""}{row.guest_contact ? ` · ${row.guest_contact}` : ""}</p>}
         </div>
         <em className={`bk-status ${row.status}`} style={{ alignSelf: "flex-start" }}>{STATUS_LABELS[row.status] ?? row.status}</em>
       </div>
 
-      <div className="bk-summary">
-        <div><span>Session</span><b>{eur(row.session_price_cents)}</b></div>
-        {row.rest_time_price_cents > 0 && <div><span>Liegezeit</span><b>{eur(row.rest_time_price_cents)}</b></div>}
-        <div className="total"><span>Gesamt</span><b>{eur(row.price_cents)}</b></div>
-        <div>
-          <span>Anzahlung</span>
-          <b>
-            {row.deposit_status === "exempt"
-              ? `keine – ${EXEMPTION_LABELS[row.deposit_exemption_reason as ExemptionReason] ?? ""}`
-              : row.deposit_status === "none"
-                ? "keine"
-                : `${eur(row.deposit_cents)} ${row.deposit_status === "paid" ? `✓ erhalten${row.deposit_paid_at ? ` am ${row.deposit_paid_at.split("-").reverse().join(".")}` : ""}${row.deposit_method ? ` per ${row.deposit_method}` : ""}` : "offen"}`}
-          </b>
-        </div>
-        <div>
-          <span>Restzahlung vor Ort</span>
-          <b>{row.rest_paid_cents > 0 ? `${eur(row.rest_paid_cents)} ✓${row.rest_method ? ` ${row.rest_method}` : ""}` : `${eur(remaining)} offen`}</b>
-        </div>
-        {row.fully_paid && <small>Vollständig bezahlt.</small>}
-        {row.status === "waiting_deposit" && (
-          <small>{hold ? `Reserviert – blockiert den Kalender noch ${hold}.` : row.hold_until ? "Reservierung abgelaufen – der Termin blockiert den Kalender nicht mehr." : "Anzahlung fehlt noch – der Termin blockiert den Kalender erst, wenn die Anzahlung eingetragen ist."}</small>
-        )}
-      </div>
+      <nav className="bk-tabs">
+        {DETAIL_TABS.map(([key, label]) => (
+          <button key={key} type="button" className={view === key ? "active" : ""} onClick={() => choose(key)}>{label}</button>
+        ))}
+      </nav>
 
-      {(row.status === "requested" || row.status === "waiting_deposit") && (
-        <div className="bk-details" style={{ padding: 12 }}>
-          <span className="bk-eyebrow">ENTSCHEIDEN</span>
-          <div className="bk-grid" style={{ marginTop: 10 }}>
-            <label>Anzahlung in €<input value={deposit} onChange={(e) => setDeposit(e.target.value)} inputMode="decimal" /></label>
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-            <button type="button" className="bk-primary" onClick={() => void act("confirm", { p_deposit_cents: depositCents })}>Bestätigen</button>
-            <button type="button" className="bk-primary" style={{ background: "#6c6572", color: "#fff" }} onClick={() => void act("reserve", { p_deposit_cents: depositCents })}>
-              Reservieren ({holdHours} Std.)
-            </button>
-            <button type="button" className="bk-primary" style={{ background: "transparent", color: "#d6b56a", border: "1px solid #d6b56a" }} onClick={() => void act("await_deposit", { p_deposit_cents: depositCents })}>
-              Anzahlung fehlt noch
-            </button>
-            {row.status === "requested" && (
-              <button type="button" className="bk-primary" style={{ background: "transparent", color: "#f08a9b", border: "1px solid #f08a9b" }} onClick={() => void act("decline")}>Ablehnen</button>
-            )}
+      {view === "overview" && (
+        <>
+          <div className="bk-summary">
+            <div><span>Session</span><b>{eur(row.session_price_cents)}</b></div>
+            {row.rest_time_price_cents > 0 && <div><span>Liegezeit</span><b>{eur(row.rest_time_price_cents)}</b></div>}
+            {row.latex_cents > 0 && <div><span>+ Latex</span><b>{eur(row.latex_cents)}</b></div>}
+            <div className="total"><span>Gesamt</span><b>{eur(row.price_cents)}</b></div>
+            <div>
+              <span>Anzahlung</span>
+              <b>
+                {row.deposit_status === "exempt"
+                  ? `keine – ${EXEMPTION_LABELS[row.deposit_exemption_reason as ExemptionReason] ?? ""}`
+                  : row.deposit_status === "none"
+                    ? "keine"
+                    : `${eur(row.deposit_cents)} ${row.deposit_status === "paid" ? `✓ erhalten${row.deposit_paid_at ? ` am ${row.deposit_paid_at.split("-").reverse().join(".")}` : ""}${row.deposit_method ? ` per ${row.deposit_method}` : ""}` : "offen"}`}
+              </b>
+            </div>
+            <div>
+              <span>Restzahlung vor Ort</span>
+              <b>{row.rest_paid_cents > 0 ? `${eur(row.rest_paid_cents)} ✓${row.rest_method ? ` ${row.rest_method}` : ""}` : `${eur(remaining)} offen`}</b>
+            </div>
+            {row.fully_paid && <small>Vollständig bezahlt.</small>}
             {row.status === "waiting_deposit" && (
-              <button type="button" className="bk-primary" style={{ background: "transparent", color: "#f08a9b", border: "1px solid #f08a9b" }} onClick={() => void act("cancel")}>Stornieren</button>
+              <small>{hold ? `Reserviert – blockiert den Kalender noch ${hold}.` : row.hold_until ? "Reservierung abgelaufen – der Termin blockiert den Kalender nicht mehr." : "Anzahlung fehlt noch – der Termin blockiert den Kalender erst, wenn die Anzahlung eingetragen ist."}</small>
             )}
           </div>
-          <p className="bk-hint">Reservieren blockiert den Termin für {holdHours} Stunden. „Anzahlung fehlt noch“ blockiert erst, wenn die Anzahlung eingetragen ist.</p>
-        </div>
+          {(row.status === "requested" || row.status === "waiting_deposit") && (
+            <div className="bk-details" style={{ padding: 12 }}>
+              <span className="bk-eyebrow">ENTSCHEIDEN</span>
+              <div className="bk-grid" style={{ marginTop: 10 }}>
+                <label>Anzahlung in €<input value={deposit} onChange={(e) => setDeposit(e.target.value)} inputMode="decimal" /></label>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                <button type="button" className="bk-primary" onClick={() => void act("confirm", { p_deposit_cents: depositCents })}>Bestätigen</button>
+                <button type="button" className="bk-primary" style={{ background: "#6c6572", color: "#fff" }} onClick={() => void act("reserve", { p_deposit_cents: depositCents })}>
+                  Reservieren ({holdHours} Std.)
+                </button>
+                <button type="button" className="bk-primary" style={{ background: "transparent", color: "#d6b56a", border: "1px solid #d6b56a" }} onClick={() => void act("await_deposit", { p_deposit_cents: depositCents })}>
+                  Anzahlung fehlt noch
+                </button>
+                {row.status === "requested" && (
+                  <button type="button" className="bk-primary" style={{ background: "transparent", color: "#f08a9b", border: "1px solid #f08a9b" }} onClick={() => void act("decline")}>Ablehnen</button>
+                )}
+                {row.status === "waiting_deposit" && (
+                  <button type="button" className="bk-primary" style={{ background: "transparent", color: "#f08a9b", border: "1px solid #f08a9b" }} onClick={() => void act("cancel")}>Stornieren</button>
+                )}
+              </div>
+              <p className="bk-hint">Reservieren blockiert den Termin für {holdHours} Stunden. „Anzahlung fehlt noch“ blockiert erst, wenn die Anzahlung eingetragen ist.</p>
+            </div>
+          )}
+          {(row.status === "declined" || row.status === "cancelled") && (
+            <div style={{ display: "flex", gap: 8 }}>
+              <button type="button" className="bk-primary" onClick={() => void act("reopen")}>Wieder öffnen</button>
+            </div>
+          )}
+        </>
       )}
 
-      {["requested", "waiting_deposit", "confirmed", "booked", "completed"].includes(row.status) && row.deposit_status !== "paid" && (
-        <div className="bk-details" style={{ padding: 12 }}>
-          <span className="bk-eyebrow">ANZAHLUNG</span>
-          <div className="bk-grid" style={{ marginTop: 10 }}>
-            <label>Betrag in €<input value={deposit} onChange={(e) => setDeposit(e.target.value)} inputMode="decimal" /></label>
-            <label>Zahlungsweg<input value={depositMethod} onChange={(e) => setDepositMethod(e.target.value)} placeholder="z. B. PayPal, Überweisung" /></label>
-            <label>Erhalten am<input type="date" value={depositDate} onChange={(e) => setDepositDate(e.target.value)} /></label>
+      {view === "schedule" && (
+        <>
+          {active && row.starts_at ? (
+            <PlanEditor plan={row.session_plan} startsAt={row.starts_at} durationMinutes={row.duration_minutes ?? 60} restMinutes={row.rest_time_minutes} restKind={row.rest_time_kind} act={act} />
+          ) : (
+            <p className="bk-hint">Der Ablauf lässt sich nur bei offenen und bestätigten Terminen bearbeiten.</p>
+          )}
+          {active && row.starts_at && (
+            <Reschedule bookingId={row.id} eventDate={row.event_date} startsAt={row.starts_at} durationMinutes={row.duration_minutes ?? 60} onDone={reload} />
+          )}
+        </>
+      )}
+
+      {view === "payment" && (
+        <>
+          <div className="bk-summary">
+            <div><span>Session</span><b>{eur(row.session_price_cents)}</b></div>
+            {row.rest_time_price_cents > 0 && <div><span>Liegezeit</span><b>{eur(row.rest_time_price_cents)}</b></div>}
+            {row.latex_cents > 0 && <div><span>+ Latex</span><b>{eur(row.latex_cents)}</b></div>}
+            <div className="total"><span>Gesamt</span><b>{eur(row.price_cents)}</b></div>
+            <div>
+              <span>Anzahlung</span>
+              <b>
+                {row.deposit_status === "exempt"
+                  ? `keine – ${EXEMPTION_LABELS[row.deposit_exemption_reason as ExemptionReason] ?? ""}`
+                  : row.deposit_status === "none"
+                    ? "keine"
+                    : `${eur(row.deposit_cents)} ${row.deposit_status === "paid" ? `✓ erhalten${row.deposit_paid_at ? ` am ${row.deposit_paid_at.split("-").reverse().join(".")}` : ""}${row.deposit_method ? ` per ${row.deposit_method}` : ""}` : "offen"}`}
+              </b>
+            </div>
+            <div>
+              <span>Restzahlung vor Ort</span>
+              <b>{row.rest_paid_cents > 0 ? `${eur(row.rest_paid_cents)} ✓${row.rest_method ? ` ${row.rest_method}` : ""}` : `${eur(remaining)} offen`}</b>
+            </div>
+            {row.fully_paid && <small>Vollständig bezahlt.</small>}
+            {row.status === "waiting_deposit" && (
+              <small>{hold ? `Reserviert – blockiert den Kalender noch ${hold}.` : row.hold_until ? "Reservierung abgelaufen – der Termin blockiert den Kalender nicht mehr." : "Anzahlung fehlt noch – der Termin blockiert den Kalender erst, wenn die Anzahlung eingetragen ist."}</small>
+            )}
           </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "flex-end" }}>
-            <button type="button" className="bk-primary" onClick={() => void act("deposit_paid", { p_deposit_cents: depositCents, p_method: depositMethod, p_paid_at: depositDate })}>
-              Anzahlung erhalten
-            </button>
-            <label style={{ minWidth: 200 }}>
-              Keine Anzahlung, weil …
-              <select value={reason} onChange={(e) => setReason(e.target.value as ExemptionReason)}>
-                {Object.entries(EXEMPTION_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
-            </label>
-            <button type="button" className="bk-primary" style={{ background: "transparent", color: "#d6b56a", border: "1px solid #d6b56a" }} onClick={() => void act("deposit_exempt", { p_reason: reason })}>
-              Ohne Anzahlung
-            </button>
+          {["requested", "waiting_deposit", "confirmed", "booked", "completed"].includes(row.status) && row.deposit_status !== "paid" && (
+            <div className="bk-details" style={{ padding: 12 }}>
+              <span className="bk-eyebrow">ANZAHLUNG</span>
+              <div className="bk-grid" style={{ marginTop: 10 }}>
+                <label>Betrag in €<input value={deposit} onChange={(e) => setDeposit(e.target.value)} inputMode="decimal" /></label>
+                <label>Zahlungsweg<input value={depositMethod} onChange={(e) => setDepositMethod(e.target.value)} placeholder="z. B. PayPal, Überweisung" /></label>
+                <label>Erhalten am<input type="date" value={depositDate} onChange={(e) => setDepositDate(e.target.value)} /></label>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12, alignItems: "flex-end" }}>
+                <button type="button" className="bk-primary" onClick={() => void act("deposit_paid", { p_deposit_cents: depositCents, p_method: depositMethod, p_paid_at: depositDate })}>
+                  Anzahlung erhalten
+                </button>
+                <label style={{ minWidth: 200 }}>
+                  Keine Anzahlung, weil …
+                  <select value={reason} onChange={(e) => setReason(e.target.value as ExemptionReason)}>
+                    {Object.entries(EXEMPTION_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                </label>
+                <button type="button" className="bk-primary" style={{ background: "transparent", color: "#d6b56a", border: "1px solid #d6b56a" }} onClick={() => void act("deposit_exempt", { p_reason: reason })}>
+                  Ohne Anzahlung
+                </button>
+              </div>
+            </div>
+          )}
+          {["confirmed", "booked", "completed"].includes(row.status) && (
+            <div className="bk-details" style={{ padding: 12 }}>
+              <span className="bk-eyebrow">RESTZAHLUNG VOR ORT</span>
+              <div className="bk-grid" style={{ marginTop: 10 }}>
+                <label>Betrag in €<input value={rest} onChange={(e) => setRest(e.target.value)} inputMode="decimal" /></label>
+                <label>Zahlungsweg<input value={restMethod} onChange={(e) => setRestMethod(e.target.value)} /></label>
+                <label>Erhalten am<input type="date" value={restDate} onChange={(e) => setRestDate(e.target.value)} /></label>
+              </div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
+                <button type="button" className="bk-primary" onClick={() => void act("rest_paid", { p_amount_cents: toCents(rest), p_method: restMethod, p_paid_at: restDate })}>Restzahlung speichern</button>
+                {row.status !== "completed" && <button type="button" className="bk-primary" style={{ background: "transparent", color: "#d6b56a", border: "1px solid #d6b56a" }} onClick={() => void act("complete")}>Abschließen</button>}
+                {row.status !== "completed" && <button type="button" className="bk-primary" style={{ background: "transparent", color: "#f08a9b", border: "1px solid #f08a9b" }} onClick={() => void act("cancel")}>Stornieren</button>}
+              </div>
+            </div>
+          )}
+          <LatexSurcharge cents={row.latex_cents} act={act} />
+        </>
+      )}
+
+      {view === "customer" && (
+        <>
+          {(row.note || intake.length > 0) && (
+            <div className="bk-details" style={{ padding: 12 }}>
+              <span className="bk-eyebrow">ANGABEN DES GASTES</span>
+              <dl style={{ display: "grid", gap: 8, margin: "10px 0 0" }}>
+                {intake.map(([k, v]) => (
+                  <div key={k}><dt style={{ color: "#aaa1ae", fontSize: 12 }}>{INTAKE_LABELS[k] ?? k}</dt><dd style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v}</dd></div>
+                ))}
+                {row.note && <div><dt style={{ color: "#aaa1ae", fontSize: 12 }}>Weitere Nachricht</dt><dd style={{ margin: 0, whiteSpace: "pre-wrap" }}>{row.note}</dd></div>}
+              </dl>
+            </div>
+          )}
+          <CustomerHistory bookingId={row.id} requesterId={row.requester_id} />
+          <label>
+            Interne Notiz (nur du siehst das)
+            <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          <div>
+            <button type="button" className="bk-primary" onClick={() => void act("note", { p_note: note })}>Notiz speichern</button>
           </div>
-        </div>
+        </>
       )}
 
-      {["confirmed", "booked", "completed"].includes(row.status) && (
-        <div className="bk-details" style={{ padding: 12 }}>
-          <span className="bk-eyebrow">RESTZAHLUNG VOR ORT</span>
-          <div className="bk-grid" style={{ marginTop: 10 }}>
-            <label>Betrag in €<input value={rest} onChange={(e) => setRest(e.target.value)} inputMode="decimal" /></label>
-            <label>Zahlungsweg<input value={restMethod} onChange={(e) => setRestMethod(e.target.value)} /></label>
-            <label>Erhalten am<input type="date" value={restDate} onChange={(e) => setRestDate(e.target.value)} /></label>
-          </div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 12 }}>
-            <button type="button" className="bk-primary" onClick={() => void act("rest_paid", { p_amount_cents: toCents(rest), p_method: restMethod, p_paid_at: restDate })}>Restzahlung speichern</button>
-            {row.status !== "completed" && <button type="button" className="bk-primary" style={{ background: "transparent", color: "#d6b56a", border: "1px solid #d6b56a" }} onClick={() => void act("complete")}>Abschließen</button>}
-            {row.status !== "completed" && <button type="button" className="bk-primary" style={{ background: "transparent", color: "#f08a9b", border: "1px solid #f08a9b" }} onClick={() => void act("cancel")}>Stornieren</button>}
-          </div>
-        </div>
-      )}
+      {view === "place" && <LocationEditor location={row.private_location} studioName={row.studio_name} act={act} />}
 
-      {(row.status === "declined" || row.status === "cancelled") && (
-        <div style={{ display: "flex", gap: 8 }}>
-          <button type="button" className="bk-primary" onClick={() => void act("reopen")}>Wieder öffnen</button>
-        </div>
+      {view === "closing" && (
+        ["confirmed", "booked", "completed"].includes(row.status) ? (
+          <SessionClosure
+            report={row.session_report}
+            remainingCents={remaining}
+            restPaidCents={row.rest_paid_cents}
+            restMethod={row.rest_method}
+            duoPartner={row.duo_partner}
+            completed={row.status === "completed"}
+            act={act}
+          />
+        ) : (
+          <p className="bk-hint">Abschließen geht, sobald der Termin bestätigt ist.</p>
+        )
       )}
-
-      {(row.note || intake.length > 0) && (
-        <div className="bk-details" style={{ padding: 12 }}>
-          <span className="bk-eyebrow">ANGABEN DES GASTES</span>
-          <dl style={{ display: "grid", gap: 8, margin: "10px 0 0" }}>
-            {intake.map(([k, v]) => (
-              <div key={k}><dt style={{ color: "#aaa1ae", fontSize: 12 }}>{INTAKE_LABELS[k] ?? k}</dt><dd style={{ margin: 0, whiteSpace: "pre-wrap" }}>{v}</dd></div>
-            ))}
-            {row.note && <div><dt style={{ color: "#aaa1ae", fontSize: 12 }}>Weitere Nachricht</dt><dd style={{ margin: 0, whiteSpace: "pre-wrap" }}>{row.note}</dd></div>}
-          </dl>
-        </div>
-      )}
-
-      <label>
-        Interne Notiz (nur du siehst das)
-        <textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
-      <div>
-        <button type="button" className="bk-primary" onClick={() => void act("note", { p_note: note })}>Notiz speichern</button>
-      </div>
     </section>
   );
 }

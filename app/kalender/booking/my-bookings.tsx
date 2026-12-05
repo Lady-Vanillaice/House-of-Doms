@@ -18,6 +18,7 @@ type MyBooking = {
   rest_time_minutes: number;
   rest_time_kind: string | null;
   price_cents: number | null;
+  latex_cents?: number;
   deposit_cents: number;
   deposit_status: DepositStatus;
   hold_until: string | null;
@@ -61,7 +62,7 @@ export default function MyBookings() {
             </div>
             <div className="bk-mine-status">
               <em className={`bk-status ${b.status}`}>{STATUS_LABELS[b.status] ?? b.status}</em>
-              {b.price_cents != null && <b>{eur(b.price_cents)}</b>}
+              {b.price_cents != null && <b>{eur(b.price_cents)}{b.latex_cents ? ` (inkl. Latex ${eur(b.latex_cents)})` : ""}</b>}
             </div>
             {b.status === "waiting_deposit" && (
               <p className="bk-note">
