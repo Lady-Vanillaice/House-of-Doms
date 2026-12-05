@@ -12,6 +12,7 @@ const checks=[
  ["public creator domain corrected",!read("app/homepage-builder/page.tsx").includes("houseofdoms.de")],
  ["production hardening migration present",read("supabase/migrations/041_production_hardening.sql").includes("creator-private-media")],
  ["direct messages repaired",read("supabase/migrations/041_production_hardening.sql").includes("alter column house_id drop not null")],
+ ["call hotline migration present",read("supabase/migrations/043_call_hotline.sql").includes("_bill_call")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);
