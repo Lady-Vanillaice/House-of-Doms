@@ -234,7 +234,10 @@ begin
   -- Aufgabe nach der Session: 60 Minuten nach Ende.
   for r in select b.* from public.slot_bookings b
            where b.status in ('confirmed','completed') and nullif(b.followup_task,'') is not null
-             and (b.event_date < v_today or (b.event_date = v_today and extract(hour from b.ends_at)::int * 60 + extract(minute from b.ends_at)::int + 60 <= v_now_min))
+             -- echtes Ende (Sessions über Mitternacht enden am Folgetag) + 60 Minuten, in Berliner Zeit
+             and b.starts_at is not null and b.ends_at is not null
+             and (b.event_date + b.ends_at + case when b.ends_at <= b.starts_at then interval '1 day' else interval '0' end
+                  + interval '60 minutes') <= (now() at time zone 'Europe/Berlin')
              and b.event_date >= v_today - 2
              and not exists (select 1 from public.booking_reminder_log l where l.kind = 'followup' and l.ref_id = b.id) loop
     insert into public.booking_reminder_log(kind, ref_id, sent_on) values ('followup', r.id, '2000-01-01');
