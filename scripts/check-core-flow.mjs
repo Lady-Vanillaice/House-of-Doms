@@ -27,6 +27,9 @@ const checks=[
  ["preparation and longterm migration present",["prep_price_cents","dom_longterm_payments","dom_task_ideas"].every(x=>read("supabase/migrations/047_preparation_longterm.sql").includes(x))],
  ["booking form offers preparation",read("app/kalender/booking/booking-panel.tsx").includes("prep_package")],
  ["extras page shows today, preparation and longterm",["prepDates","longtermTaskDates","Heute"].every(x=>read("app/kalender/zusatzpakete/page.tsx").includes(x))],
+ ["reminders, duo reply and feed variants present",["run_booking_reminders","answer_duo_request","p_variant"].every(x=>read("supabase/migrations/048_reminders_duo_feed.sql").includes(x))],
+ ["calendar feed offers single and duo",read("app/api/calendar/[...token]/route.ts").includes("X-APPLE-CALENDAR-COLOR")],
+ ["duo colleague can answer without account",read("app/duo/[token]/page.tsx").includes("answer_duo_request")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

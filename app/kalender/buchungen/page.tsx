@@ -18,7 +18,7 @@ import {
 } from "../../../lib/booking/pricing";
 import { minutesToHm, phaseDisplay, type PlanPhase } from "../../../lib/booking/session-plan";
 import { customerKeyOf } from "../../../lib/booking/customers";
-import { PrepAdmin, CustomerHistory, LatexSurcharge, LocationEditor, ManualBookingForm, PlanEditor, Reschedule, SessionClosure } from "./detail-parts";
+import { DuoReplyLink, FollowupTask, PrepAdmin, CustomerHistory, LatexSurcharge, LocationEditor, ManualBookingForm, PlanEditor, Reschedule, SessionClosure } from "./detail-parts";
 import "../booking/booking.css";
 
 type Row = {
@@ -321,6 +321,7 @@ function Detail({ row, holdHours, act, reload }: { row: Row; holdHours: number; 
 
       {view === "schedule" && (
         <>
+          {row.session_type === "duo" && !["declined", "cancelled"].includes(row.status) && <DuoReplyLink bookingId={row.id} partner={row.duo_partner} />}
           {active && row.starts_at ? (
             <PlanEditor plan={row.session_plan} startsAt={row.starts_at} durationMinutes={row.duration_minutes ?? 60} restMinutes={row.rest_time_minutes} restKind={row.rest_time_kind} act={act} />
           ) : (
@@ -429,6 +430,7 @@ function Detail({ row, holdHours, act, reload }: { row: Row; holdHours: number; 
 
       {view === "place" && <LocationEditor location={row.private_location} studioName={row.studio_name} act={act} />}
 
+      {view === "closing" && ["confirmed", "booked", "completed"].includes(row.status) && <FollowupTask bookingId={row.id} reload={reload} />}
       {view === "closing" && (
         ["confirmed", "booked", "completed"].includes(row.status) ? (
           <SessionClosure

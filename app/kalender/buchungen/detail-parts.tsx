@@ -479,3 +479,63 @@ export function PrepAdmin({ bookingId, eventDate, reload }: { bookingId: string;
     </div>
   );
 }
+
+/* ------------------------------------------------------------------ Duo-Kollegin */
+/** Antwort-Link für die Duo-Kollegin: per WhatsApp schicken, sie antwortet ohne Konto mit „Passt“ / „Passt nicht“. */
+export function DuoReplyLink({ bookingId, partner }: { bookingId: string; partner: string | null }) {
+  const [reply, setReply] = useState<{ duo_reply: string | null; duo_reply_note: string | null } | null>(null);
+  const [link, setLink] = useState("");
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    void createClient().from("slot_bookings").select("duo_reply,duo_reply_note").eq("id", bookingId).maybeSingle().then(({ data }) => setReply(data as typeof reply));
+  }, [bookingId]);
+  async function make() {
+    setErr("");
+    const { data, error } = await createClient().rpc("get_duo_reply_link", { p_booking_id: bookingId });
+    if (error) return setErr(error.message);
+    const url = `${window.location.origin}/duo/${data}`;
+    setLink(url);
+    try { await navigator.clipboard.writeText(url); } catch { /* manuell kopieren */ }
+  }
+  const text = encodeURIComponent(`Hallo${partner ? ` ${partner}` : ""}, hast du Zeit für eine Duo-Session? Hier kannst du direkt antworten: ${link}`);
+  return (
+    <div className="bk-details" style={{ padding: 12 }}>
+      <span className="bk-eyebrow">DUO-KOLLEGIN</span>
+      {reply?.duo_reply ? (
+        <p className="bk-note">{partner || "Kollegin"} sagt: {reply.duo_reply === "yes" ? "Passt" : "Passt nicht"}{reply.duo_reply_note ? ` · ${reply.duo_reply_note}` : ""}</p>
+      ) : (
+        <p className="bk-hint">Noch keine Antwort. Schick deiner Kollegin den Link, sie sieht nur Datum, Uhrzeit und Ort.</p>
+      )}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" className="bk-primary" onClick={() => void make()}>{link ? "Link kopiert" : "Antwort-Link erstellen & kopieren"}</button>
+        {link && <a className="bk-chip" href={`https://wa.me/?text=${text}`} target="_blank" rel="noreferrer">Per WhatsApp schicken</a>}
+      </div>
+      {link && <p className="bk-hint" style={{ wordBreak: "break-all" }}>{link}</p>}
+      {err && <p className="bk-error">{err}</p>}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Aufgabe nach der Session */
+export function FollowupTask({ bookingId, reload }: { bookingId: string; reload: (msg: string) => Promise<void> }) {
+  const [text, setText] = useState("");
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    void createClient().from("slot_bookings").select("followup_task").eq("id", bookingId).maybeSingle().then(({ data }) => setText((data?.followup_task as string) ?? ""));
+  }, [bookingId]);
+  async function save() {
+    setErr("");
+    const { error } = await createClient().rpc("creator_set_followup", { p_booking_id: bookingId, p_text: text });
+    if (error) return setErr(error.message);
+    await reload("Aufgabe nach der Session gespeichert.");
+  }
+  return (
+    <div className="bk-details" style={{ padding: 12 }}>
+      <span className="bk-eyebrow">AUFGABE NACH DER SESSION</span>
+      <p className="bk-hint">Geht 60 Minuten nach Ende automatisch an den Kunden (in der App und per E-Mail).</p>
+      <textarea rows={3} maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} style={{ width: "100%" }} />
+      <button type="button" className="bk-primary" style={{ marginTop: 8 }} onClick={() => void save()}>Speichern</button>
+      {err && <p className="bk-error">{err}</p>}
+    </div>
+  );
+}
