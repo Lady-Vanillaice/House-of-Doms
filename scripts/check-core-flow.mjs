@@ -30,6 +30,7 @@ const checks=[
  ["reminders, duo reply and feed variants present",["run_booking_reminders","answer_duo_request","p_variant"].every(x=>read("supabase/migrations/048_reminders_duo_feed.sql").includes(x))],
  ["calendar feed offers single and duo",read("app/api/calendar/[...token]/route.ts").includes("X-APPLE-CALENDAR-COLOR")],
  ["duo colleague can answer without account",read("app/duo/[token]/page.tsx").includes("answer_duo_request")],
+ ["calendar and status images",["drawCalendarImage","drawStatusCard","Duo-Kollegin"].every(x=>read("app/kalender/bilder/page.tsx").includes(x))],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);
