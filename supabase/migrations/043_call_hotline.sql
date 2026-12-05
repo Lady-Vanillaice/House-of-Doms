@@ -126,6 +126,8 @@ create table if not exists public.call_sessions (
   created_at timestamptz not null default now(),
   answered_at timestamptz,
   last_heartbeat_at timestamptz,
+  caller_heartbeat_at timestamptz,
+  creator_heartbeat_at timestamptz,
   ended_at timestamptz,
   end_reason text,
   billed_minutes integer not null default 0,
@@ -134,6 +136,12 @@ create table if not exists public.call_sessions (
 );
 create index if not exists call_sessions_creator_idx on public.call_sessions(creator_id, created_at desc);
 create index if not exists call_sessions_caller_idx on public.call_sessions(caller_id, created_at desc);
+-- Falls die Tabelle aus einem früheren Stand schon existiert.
+alter table public.call_sessions add column if not exists caller_heartbeat_at timestamptz;
+alter table public.call_sessions add column if not exists creator_heartbeat_at timestamptz;
+-- Pro Domina und pro anrufender Person höchstens ein offenes Gespräch (schützt vor parallelen Starts).
+create unique index if not exists call_sessions_one_open_per_creator on public.call_sessions(creator_id) where status in ('ringing','active');
+create unique index if not exists call_sessions_one_open_per_caller on public.call_sessions(caller_id) where status in ('ringing','active');
 alter table public.call_sessions enable row level security;
 drop policy if exists "participants read calls" on public.call_sessions;
 create policy "participants read calls" on public.call_sessions for select to authenticated
@@ -238,7 +246,9 @@ begin
   update public.call_sessions set status='missed', end_reason='Nicht angenommen', ended_at=now()
    where status='ringing' and created_at < now() - interval '60 seconds';
   for r in select id from public.call_sessions
-            where status='active' and coalesce(last_heartbeat_at, answered_at) < now() - interval '90 seconds' loop
+            where status='active'
+              and (coalesce(caller_heartbeat_at, answered_at) < now() - interval '90 seconds'
+                   or coalesce(creator_heartbeat_at, answered_at) < now() - interval '90 seconds') loop
     perform public._finish_call(r.id, 'ended', 'Verbindung abgebrochen');
   end loop;
 end $$;
@@ -281,6 +291,10 @@ begin
   if auth.uid() is null then raise exception 'Bitte zuerst anmelden.'; end if;
   if p_creator_id = auth.uid() then raise exception 'Du kannst dich nicht selbst anrufen.'; end if;
   if p_mode not in ('phone','video') then raise exception 'Unbekannte Anrufart.'; end if;
+  -- Parallele Starts für dieselbe Domina nacheinander abarbeiten.
+  -- Immer in derselben Reihenfolge sperren, damit sich zwei Starts nicht gegenseitig blockieren.
+  perform pg_advisory_xact_lock(hashtext('call_start:' || least(p_creator_id, auth.uid())::text));
+  perform pg_advisory_xact_lock(hashtext('call_start:' || greatest(p_creator_id, auth.uid())::text));
   perform public._cleanup_stale_calls();
 
   select * into s from public.domina_call_settings where creator_id = p_creator_id;
@@ -324,9 +338,10 @@ declare c public.call_sessions;
 begin
   perform public._cleanup_stale_calls();
   select * into c from public.call_sessions where id = p_call_id for update;
-  if not found or c.creator_id <> auth.uid() then raise exception 'Anruf nicht gefunden.'; end if;
+  if auth.uid() is null or not found or c.creator_id is distinct from auth.uid() then raise exception 'Anruf nicht gefunden.'; end if;
   if c.status <> 'ringing' then raise exception 'Der Anruf ist nicht mehr verfügbar.'; end if;
-  update public.call_sessions set status = 'active', answered_at = now(), last_heartbeat_at = now() where id = p_call_id;
+  update public.call_sessions set status = 'active', answered_at = now(), last_heartbeat_at = now(),
+         caller_heartbeat_at = now(), creator_heartbeat_at = now() where id = p_call_id;
   if not public._bill_call(p_call_id) then
     perform public._finish_call(p_call_id, 'ended', 'Guthaben aufgebraucht');
     raise exception 'Das Guthaben der anrufenden Person reicht nicht mehr.';
@@ -340,7 +355,7 @@ returns void language plpgsql security definer set search_path=public as $$
 declare c public.call_sessions;
 begin
   select * into c from public.call_sessions where id = p_call_id;
-  if not found or auth.uid() not in (c.caller_id, c.creator_id) then raise exception 'Anruf nicht gefunden.'; end if;
+  if auth.uid() is null or not found or auth.uid() not in (c.caller_id, c.creator_id) then raise exception 'Anruf nicht gefunden.'; end if;
   if c.status = 'ringing' then
     if auth.uid() = c.creator_id then perform public._finish_call(p_call_id, 'declined', 'Abgelehnt');
     else perform public._finish_call(p_call_id, 'cancelled', 'Abgebrochen'); end if;
@@ -360,11 +375,14 @@ language plpgsql security definer set search_path=public as $$
 declare c public.call_sessions; v_ok boolean;
 begin
   select * into c from public.call_sessions where id = p_call_id;
-  if not found or auth.uid() not in (c.caller_id, c.creator_id) then raise exception 'Anruf nicht gefunden.'; end if;
+  if auth.uid() is null or not found or auth.uid() not in (c.caller_id, c.creator_id) then raise exception 'Anruf nicht gefunden.'; end if;
   perform public._cleanup_stale_calls();
   select * into c from public.call_sessions where id = p_call_id;
   if c.status = 'active' then
-    update public.call_sessions set last_heartbeat_at = now() where id = p_call_id;
+    update public.call_sessions set last_heartbeat_at = now(),
+           caller_heartbeat_at = case when auth.uid() = caller_id then now() else caller_heartbeat_at end,
+           creator_heartbeat_at = case when auth.uid() = creator_id then now() else creator_heartbeat_at end
+     where id = p_call_id;
     v_ok := public._bill_call(p_call_id);
     if not v_ok then perform public._finish_call(p_call_id, 'ended', 'Guthaben aufgebraucht'); end if;
   end if;
@@ -475,6 +493,8 @@ returns uuid language plpgsql security definer set search_path=public as $$
 declare v_available integer; v_id uuid;
 begin
   if not public.is_creator_user(auth.uid()) then raise exception 'Nur für Dominas.'; end if;
+  -- Parallele Anfragen derselben Domina nacheinander abarbeiten.
+  perform pg_advisory_xact_lock(hashtext('call_payout:' || auth.uid()::text));
   select available_cents into v_available from public.get_my_call_earnings();
   if p_amount_cents is null or p_amount_cents < 1000 then raise exception 'Auszahlung ab 10 €.'; end if;
   if p_amount_cents > coalesce(v_available, 0) then raise exception 'So viel Verdienst ist noch nicht verfügbar.'; end if;
@@ -529,3 +549,17 @@ language sql security definer set search_path=public stable as $$
 $$;
 
 grant execute on function public.get_creator_call_profile(uuid) to anon, authenticated;
+
+-- Funktionen sind in Postgres standardmäßig für alle ausführbar: nur angemeldete Nutzer:innen zulassen.
+do $$
+declare f text;
+begin
+  foreach f in array array[
+    'call_presence_ping()','get_my_wallet()','admin_credit_wallet(text, integer, text)','start_call(uuid, text)',
+    'answer_call(uuid)','end_call(uuid)','call_tick(uuid)','get_call(uuid)','get_my_incoming_calls()',
+    'send_call_tip(uuid, integer, uuid)','get_my_call_earnings()','request_call_payout(integer, text)',
+    'admin_list_call_payouts()','admin_set_call_payout_status(uuid, text, text)'] loop
+    execute format('revoke execute on function public.%s from public, anon', f);
+    execute format('grant execute on function public.%s to authenticated', f);
+  end loop;
+end $$;

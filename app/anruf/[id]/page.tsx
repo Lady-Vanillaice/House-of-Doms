@@ -36,6 +36,8 @@ export default function CallRoomPage() {
   const remoteAudioRef = useRef<HTMLAudioElement>(null);
   const connection = useRef<CallConnection | null>(null);
   const stream = useRef<MediaStream | null>(null);
+  // Verhindert, dass zwei Aufrufe gleichzeitig Mikrofon/Kamera holen und zwei Verbindungen bauen.
+  const joining = useRef(false);
 
   const status = tick?.status || info?.status || "";
   const ended = ENDED.includes(status);
@@ -102,7 +104,8 @@ export default function CallRoomPage() {
 
   // Medien und Verbindung starten
   const join = useCallback(async () => {
-    if (!info || connection.current) return;
+    if (!info || connection.current || joining.current) return;
+    joining.current = true;
     try {
       const media = await getLocalMedia(info.mode);
       stream.current = media;
@@ -133,6 +136,7 @@ export default function CallRoomPage() {
       await c.start();
       setJoined(true);
     } catch (err) {
+      joining.current = false;
       setMsg(err instanceof Error ? err.message : "Verbindung fehlgeschlagen.");
     }
   }, [info, callId]);
@@ -171,7 +175,7 @@ export default function CallRoomPage() {
     const { data } = await supabase.rpc("call_tick", { p_call_id: callId });
     const t = ((data as Tick[] | null) || [])[0];
     if (t) setTick(t);
-    await join();
+    // Die Verbindung startet der Effekt, sobald der Status „active“ ist.
   }
 
   async function hangUp() {
