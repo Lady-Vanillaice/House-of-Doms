@@ -1,0 +1,55 @@
+.hotlinePage{min-height:100vh;padding:110px max(18px,5vw) 90px;background:radial-gradient(circle at 85% 0,rgba(122,16,28,.18),transparent 28%),#080607;color:#f6eee9}
+.hotlineWrap{max-width:1080px;margin:auto;display:grid;gap:18px}
+.hotlineHead span,.hotlineCard>span{color:#d4af37;font-size:.68rem;font-weight:900;letter-spacing:.14em}
+.hotlineHead h1{font:400 clamp(2rem,4vw,3.4rem) Georgia,serif;margin:6px 0}
+.hotlineHead p{color:#c7b9bc;max-width:760px;line-height:1.6}
+.hotlineHead a{color:#dfc268;text-decoration:none;font-size:.8rem}
+.hotlineGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.hotlineCard{border:1px solid rgba(215,182,107,.16);border-radius:20px;background:rgba(18,10,12,.78);padding:22px}
+.hotlineCard.wide{grid-column:1/-1}
+.hotlineCard h2{font:400 1.45rem Georgia,serif;color:#e0c36c;margin:6px 0 12px}
+.hotlineCard p{color:#b9adb1;line-height:1.55}
+.hotlineCard label{display:grid;gap:6px;margin:10px 0;color:#b7aaae;font-size:.84rem}
+.hotlineCard label.check{display:flex;align-items:center;gap:10px;color:#f3ebee;font-size:.95rem}
+.hotlineCard label.check input{width:20px;height:20px}
+.hotlineCard input:not([type=checkbox]),.hotlineCard textarea,.hotlineCard select{width:100%;background:#0e0a0b;color:#f3ebee;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px;font:inherit}
+.hotlineBtn{border:1px solid #7a101c;background:#5b0a12;color:#fff;padding:12px 16px;border-radius:12px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.hotlineBtn.gold{background:#d4af37;border-color:#d4af37;color:#160f08}
+.hotlineBtn.ghost{background:transparent;border-color:rgba(255,255,255,.2)}
+.hotlineBtn.green{background:#1f7a3a;border-color:#1f7a3a}
+.hotlineBtn:disabled{opacity:.5;cursor:not-allowed}
+.hotlineRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hotlineMsg{padding:12px 14px;border-radius:12px;background:rgba(122,16,28,.22);border:1px solid rgba(212,175,55,.2)}
+.hotlineStats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.hotlineStats div{padding:14px;border-radius:14px;background:#100b0c;display:grid;gap:4px}
+.hotlineStats small{color:#9f9296}
+.hotlineStats strong{font-size:1.3rem}
+.onlineDot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#555;margin-right:6px}
+.onlineDot.on{background:#3ad16b;box-shadow:0 0 10px #3ad16b}
+.incoming{border:2px solid #3ad16b;animation:ringPulse 1.2s infinite}
+@keyframes ringPulse{50%{box-shadow:0 0 0 8px rgba(58,209,107,.15)}}
+.hotlineList{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.hotlineList li{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:#100b0c;font-size:.9rem}
+.hotlineList li small{color:#9f9296}
+.plus{color:#3ad16b}.minus{color:#e27b7b}
+/* Gesprächsraum */
+.callRoom{min-height:100vh;background:#050304;color:#f6eee9;display:grid;grid-template-rows:auto 1fr auto;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.callTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.callTop h1{font:400 1.5rem Georgia,serif;margin:0}
+.callTop small{color:#b9adb1}
+.callStage{position:relative;display:grid;place-items:center;margin:14px 0;border-radius:20px;overflow:hidden;background:radial-gradient(circle,rgba(122,16,28,.35),#080607 70%)}
+.callStage video.remote{width:100%;height:100%;object-fit:cover;max-height:78vh}
+.callStage video.local{position:absolute;right:12px;bottom:12px;width:28%;max-width:180px;border-radius:12px;border:1px solid rgba(255,255,255,.3);object-fit:cover}
+.callAvatar{display:grid;place-items:center;gap:10px;text-align:center}
+.callAvatar div{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#7a101c,#320509);border:2px solid #d4af37;font:700 2.6rem Georgia,serif;color:#f4dfa5}
+.callTimer{font:700 2rem ui-monospace,monospace}
+.callBar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.callBar .hotlineBtn{min-width:120px}
+.tipRow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.tipRow button{border:1px solid #d4af37;background:transparent;color:#f4dfa5;border-radius:999px;padding:8px 14px;cursor:pointer}
+/* Bereich auf der Domina-Homepage */
+.callOffer{display:grid;gap:12px}
+.callOffer .hotlineRow .hotlineBtn{flex:1;min-width:200px}
+.premiumLine{padding:12px 14px;border-radius:12px;border:1px dashed rgba(212,175,55,.4)}
+.premiumLine strong{font-size:1.2rem;letter-spacing:.04em}
+@media(max-width:760px){.hotlineGrid{grid-template-columns:1fr}.hotlineCard.wide{grid-column:auto}.hotlineStats{grid-template-columns:1fr 1fr}}

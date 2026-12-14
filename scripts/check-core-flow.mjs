@@ -34,6 +34,7 @@ const checks=[
  ["bookings conflict across midnight and manual bookings block",["p_date - 1 and p_date + 1","b.source = 'manual'"].every(x=>read("supabase/migrations/044_booking_admin.sql").includes(x))],
  ["vacation only hides that domina in shared calendar",read("app/kalender/booking/booking-calendar.tsx").includes("windowsOn")],
  ["price change resets fully paid",read("supabase/migrations/047_preparation_longterm.sql").includes("slot_bookings_recalc_fully_paid")],
+ ["call hotline migration present",read("supabase/migrations/050_call_hotline.sql").includes("_bill_call")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

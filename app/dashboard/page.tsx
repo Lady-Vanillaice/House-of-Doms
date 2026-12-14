@@ -17,7 +17,8 @@ const cards=[
   ["Mitglieder","Sub-Akten, Verlauf und House-Mitglieder", "/mitglieder","◎"],
   ["Timeline","Alle House-Aktivitäten chronologisch", "/timeline","⌁"],
   ["Keuschhaltung","Status, Check-ins und Vereinbarungen", "/keuschhaltung","◇"],
-  ["Kassenbuch","Einnahmen, Ausgaben und Monatsübersicht", "/kassenbuch","€"]
+  ["Kassenbuch","Einnahmen, Ausgaben und Monatsübersicht", "/kassenbuch","€"],
+  ["Hotline","Telefon & Video: erreichbar sein, Anrufe annehmen, Verdienst", "/telefon","☏"]
 ] as const;
 const activity=["Neue Nachrichten prüfen","Heutige Studio-Zeiten ansehen","Offene Aufgaben kontrollieren","House Timeline ansehen"];
 
@@ -94,6 +95,7 @@ export default function DashboardPage(){
         <Link href="/kalender"><span>◷</span><strong>Kalender</strong><small>Termine ansehen</small></Link>
         <Link href="/keuschhaltung"><span>◇</span><strong>Keuschhaltung</strong><small>Status & Check-ins</small></Link>
         <Link href="/hub"><span>◉</span><strong>Profil</strong><small>Mein Bereich</small></Link>
+        <Link href="/guthaben"><span>☏</span><strong>Guthaben</strong><small>Telefon & Video</small></Link>
       </section>
     </main>;
   }

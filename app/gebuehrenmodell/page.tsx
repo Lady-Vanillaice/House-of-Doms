@@ -18,6 +18,8 @@ const copy={
       ["20 %","Medien","Bezahlte Bilder, Videos und andere digitale Einzelinhalte."],
       ["15 %","Online-Sessions","Digitale oder online durchgeführte Sessions, die über die Plattform gebucht und bezahlt werden."],
       ["5 %","Studio-Sessions","Offline-Studio-Sessions mit reduzierter Plattformabgabe."],
+      ["30 %","Telefon & Video","Minutenpreise für Telefonate und Videoanrufe über die House-of-Doms-Hotline."],
+      ["10 %","Trinkgeld","Trinkgeld während oder nach einem Telefonat oder Videoanruf."],
       ["29,90 €","Homepage Pro / Monat","Optionale eigene House-Präsenz mit erweiterter Homepage, Branding und zusätzlichen Präsentationsfunktionen."]
     ],
     providerTitle:"Zahlungsanbieter",
@@ -42,6 +44,8 @@ const copy={
       ["20%","Media","Paid images, videos and other individual digital content."],
       ["15%","Online sessions","Digital or online sessions booked and paid through the platform."],
       ["5%","Studio sessions","Offline studio sessions with a reduced platform fee."],
+      ["30%","Phone & video","Per-minute prices for phone and video calls through the House of Doms hotline."],
+      ["10%","Tips","Tips during or after a phone or video call."],
       ["€29.90","Homepage Pro / month","Optional enhanced House presence with a fuller homepage, branding and extra presentation features."]
     ],
     providerTitle:"Payment provider fees",
