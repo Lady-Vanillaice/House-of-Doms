@@ -18,6 +18,8 @@ export async function GET(request: Request) {
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const { data: reminders, error: remErr } = await db.rpc("run_booking_reminders");
+  // Nachfass-Mails an Gäste ohne Buchung (Migration 065); läuft zusätzlich per pg_cron.
+  const { data: followUps } = await db.rpc("run_follow_up_mails");
 
   const resendKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -60,5 +62,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return Response.json({ ok: !remErr, reminders, reminderError: remErr?.message ?? null, emails: { configured: Boolean(resendKey && from), sent, failed, skipped } });
+  return Response.json({ ok: !remErr, reminders, followUps, reminderError: remErr?.message ?? null, emails: { configured: Boolean(resendKey && from), sent, failed, skipped } });
 }
