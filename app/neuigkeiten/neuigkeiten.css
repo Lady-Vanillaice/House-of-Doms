@@ -1,0 +1,18 @@
+.newsPage{min-height:100vh;background:#080706;color:#f4eee5;padding:48px max(20px,calc((100vw - 900px)/2)) 80px}
+.newsPage header>a{color:#cda45c;text-decoration:none}
+.newsPage header span{display:block;margin-top:42px;color:#cda45c;letter-spacing:.2em;font-size:12px}
+.newsPage h1{font:700 clamp(38px,6vw,64px)/1 Georgia,serif;margin:12px 0}
+.newsPage header p{color:#b8aea1;font-size:18px;line-height:1.6}
+.newsTools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 14px;color:#a99b89}
+.newsTools button{background:transparent;color:#cda45c;border:1px solid #3b3022;padding:9px 14px;cursor:pointer;font:inherit}
+.newsList{display:grid;gap:16px}
+.newsList article{border:1px solid #3b3022;background:#0d0b09;padding:24px;position:relative}
+.newsList article.unread{border-color:#cda45c;box-shadow:0 0 0 1px #cda45c33}
+.newsList article.unread::before{content:"NEU";position:absolute;top:-10px;left:20px;background:#8b1421;color:#fff;font-size:11px;font-weight:800;letter-spacing:.12em;padding:3px 8px}
+.newsList small{color:#cda45c;letter-spacing:.06em}
+.newsList h2{font:700 26px/1.2 Georgia,serif;margin:8px 0 12px}
+.newsList p{color:#d3c7b8;line-height:1.7;white-space:pre-line;margin:0}
+.newsImgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:16px}
+.newsImgs img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.newsLink{display:inline-block;margin-top:16px;background:#8b1421;color:#fff;padding:11px 18px;text-decoration:none;font-weight:700}
+.newsEmpty{border:1px dashed #3b3022;padding:30px;color:#a99b89;text-align:center}
