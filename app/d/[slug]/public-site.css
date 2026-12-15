@@ -7,3 +7,25 @@
 .wornList{margin:12px 0 0;padding-left:20px;display:grid;gap:10px;line-height:1.55;color:rgba(248,243,240,.82)}ul.wornList{list-style:none;padding-left:0}.wornChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.wornChips button{border:1px solid rgba(214,176,93,.35);background:transparent;color:rgba(248,243,240,.8);border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer}.wornChips button.on{border-color:#d6b05d;background:rgba(214,176,93,.18);color:#fff}.wornLabel{font-size:12px;color:rgba(248,243,240,.7)}.wornTwo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wornCheck{display:flex!important;flex-direction:row!important;align-items:center;gap:10px}.wornCheck input{width:auto!important}.wornPrivacy{font-size:11px;opacity:.6}.wornPrivacy a{color:inherit}.wornDone{border:1px solid rgba(214,176,93,.5);border-radius:16px;padding:28px;text-align:center}.wornDone strong{font-size:1.4rem;color:#f2d37c}.wornTeaser{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
 @media(max-width:620px){.wornTwo{grid-template-columns:1fr}}
 .publicDomina .contactSection form .wornChips button{width:auto;flex:0 0 auto;margin:0;padding:7px 12px;font-size:13px;font-weight:600;background:transparent;color:rgba(248,243,240,.8);border:1px solid rgba(214,176,93,.35);border-radius:999px;box-shadow:none}.publicDomina .contactSection form .wornChips button.on{border-color:#d6b05d;background:rgba(214,176,93,.18);color:#fff}
+.priceSection .calcBox{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;border:1px solid rgba(216,184,95,.3);border-radius:18px;padding:24px;background:rgba(255,255,255,.03);margin-top:18px}
+.priceSection .calcFields{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-content:start}
+.priceSection label{display:grid;gap:6px;color:#b9afb2;font-size:.9rem}
+.priceSection select{background:#120e10;color:#f8f3f0;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:12px;font:inherit}
+.priceSection .calcSum{display:grid;gap:10px;align-content:start;border-left:1px solid rgba(255,255,255,.1);padding-left:20px}
+.priceSection .calcSum div{display:flex;justify-content:space-between;align-items:baseline}
+.priceSection .calcSum small{color:#b9afb2}
+.priceSection .calcTotal{border-top:1px solid rgba(255,255,255,.12);padding-top:10px}
+.priceSection .calcTotal strong{font:700 34px Georgia,serif;color:#d8b85f}
+.priceSection .calcSum .cta{margin-top:6px;text-align:center}
+.priceSection .calcHint{grid-column:1/-1;font-size:.85rem!important;margin:0}
+.pkgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:22px}
+.pkgGrid article{border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:22px;background:rgba(255,255,255,.03);display:grid;gap:10px;align-content:start}
+.pkgGrid h4{font:700 24px Georgia,serif;margin:0}
+.pkgGrid p{margin:0;font-size:.98rem!important}
+.pkgGrid ul{margin:0;padding-left:18px;color:#ddd3d5;line-height:1.7}
+.pkgPrice{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.pkgPrice s{color:#8c8285}.pkgPrice strong{font:700 30px Georgia,serif;color:#d8b85f}
+.pkgPrice em{font-style:normal;font-size:.8rem;background:#5e0f18;color:#fff;padding:3px 8px;border-radius:999px}
+.pkgGrid small{color:#b9afb2}
+.pkgGrid .cta{margin-top:6px}
+@media(max-width:760px){.priceSection .calcBox{grid-template-columns:1fr}.priceSection .calcFields{grid-template-columns:1fr}.priceSection .calcSum{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.1);padding-top:14px}}
