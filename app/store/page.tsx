@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect,useMemo,useState } from "react";
 import { createClient } from "../../lib/supabase/client";
+import { startOnlinePayment } from "../../lib/payments/client";
 import CreatorMediaPublisher from "./creator-media-publisher";
 import "./store.css";
 
@@ -18,7 +19,7 @@ export default function StorePage(){
  async function load(){setLoading(true);const s=createClient();const[{data:u},{data,error}]=await Promise.all([s.auth.getUser(),s.rpc("get_public_creator_media_feed_v2")]);if(u.user){const r=String(u.user.user_metadata?.role||"").toLowerCase();setOwner(["dom","domina","switch"].includes(r))}if(error){setMessage(error.message);setItems([])}else{const rows=(data||[]) as Media[];const hydrated=await Promise.all(rows.map(async m=>{if(m.can_access&&m.storage_bucket&&m.storage_path){const res=await fetch(`/api/creator-media/url?id=${encodeURIComponent(m.id)}`);const signed=await res.json();return{...m,media_url:res.ok?signed.url:null}}return m}));setItems(hydrated)}setLoading(false)}
  function toggleInterest(c:string){setInterests(v=>{const n=v.includes(c)?v.filter(x=>x!==c):[...v,c];localStorage.setItem("hod-content-interests",JSON.stringify(n));return n})}
  function toggleFavorite(id:string){setFavorites(v=>{const n=v.includes(id)?v.filter(x=>x!==id):[...v,id];localStorage.setItem("hod-content-favorites",JSON.stringify(n));return n})}
- async function buy(m:Media){const s=createClient();const{data:u}=await s.auth.getUser();if(!u.user){location.href="/anmelden";return}const{error}=await s.rpc("request_creator_media_purchase",{p_media_id:m.id});setMessage(error?error.message:"Kauf vorgemerkt. Sobald die Zahlung bestätigt ist, wird der Content freigeschaltet.");await load()}
+ async function buy(m:Media){const s=createClient();const{data:u}=await s.auth.getUser();if(!u.user){location.href="/anmelden";return}const{data:pid,error}=await s.rpc("request_creator_media_purchase",{p_media_id:m.id});if(error){setMessage(error.message);return}const r=await startOnlinePayment("media",String(pid));if(r.status==="redirect")return;setMessage(r.status==="error"?r.message||"Zahlung konnte nicht gestartet werden.":"Kauf vorgemerkt. Sobald die Zahlung bestätigt ist, wird der Content freigeschaltet.");await load()}
  const visible=useMemo(()=>items.filter(m=>{const hay=[m.creator_name,m.title,m.description,...(m.categories||[])].join(" ").toLowerCase();if(query&&!hay.includes(query.toLowerCase()))return false;if(category!=="all"&&!m.categories?.includes(category))return false;if(feedMode==="favorites"&&!favorites.includes(m.id))return false;if(feedMode==="for-you"&&interests.length>0&&!m.categories?.some(c=>interests.includes(c)))return false;return true}),[items,query,category,feedMode,favorites,interests]);
  return <main className="storePage">
   <header className="storeHero"><div><Link href="/">← Zurück ins House</Link><span className="eyebrow">HOUSE OF DOMS · CONTENT</span><h1>Content & Kinks</h1><p>Echter Content von Creatorn im House: kostenlos, als Einzelkauf oder exklusiv über eine Membership.</p></div>{owner&&<div className="storeRole"><a className="active" href="#creator-upload">CONTENT HOCHLADEN</a></div>}</header>

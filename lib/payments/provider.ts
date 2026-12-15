@@ -1,4 +1,5 @@
-// Platzhalter für den späteren Zahlungsanbieter.
+// Zahlungsanbieter: CCBill ist angebunden (lib/payments/ccbill.ts, docs/ccbill.md).
+// Solange CCBill nicht eingerichtet ist, gilt der manuelle Weg unten.
 //
 // Heute laufen Anzahlung und Restzahlung manuell: Die Domina hinterlegt in den
 // Buchungseinstellungen ihre Zahlungshinweise (z. B. PayPal oder Überweisung) und

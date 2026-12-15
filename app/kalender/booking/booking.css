@@ -175,3 +175,5 @@
 .bk-day.today{color:var(--bk-gold)}.bk-day.past{opacity:.55}
 .bk-day input[type=text]{width:100%;padding:7px 9px;background:#141118;border:1px solid var(--bk-line);color:#f7f2f8;border-radius:8px}
 .bk-row-actions{display:flex;flex-wrap:wrap;gap:6px}
+
+.bk-pay-online{margin-top:8px;width:100%;padding:11px 14px;border:1px solid #a27b35;border-radius:8px;background:#8d141b;color:#fff;font-weight:600;cursor:pointer}

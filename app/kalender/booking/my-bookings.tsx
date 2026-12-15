@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "../../../lib/supabase/client";
 import { BookingStatus, DepositStatus, eur, formatDateLong, hm, holdRemaining, STATUS_LABELS } from "../../../lib/booking/pricing";
 import { berlinToday, CreatorExtras, daysBetween, normalizeExtras, PREP_MIN_DAYS, PREP_PACKAGES, prepMessagesLabel, prepPriceCents } from "../../../lib/booking/extras";
+import { onlinePaymentEnabled, startOnlinePayment } from "../../../lib/payments/client";
 import "./booking.css";
 
 type MyBooking = {
@@ -37,6 +38,14 @@ export default function MyBookings() {
   const [extras, setExtras] = useState<Record<string, CreatorExtras>>({});
   const [tick, setTick] = useState(0);
   const reload = () => setTick((t) => t + 1);
+  const [online, setOnline] = useState(false);
+  const [payMsg, setPayMsg] = useState<Record<string, string>>({});
+  useEffect(() => { void onlinePaymentEnabled().then(setOnline); }, []);
+  async function payDeposit(id: string) {
+    setPayMsg((m) => ({ ...m, [id]: "Bezahlseite wird geöffnet …" }));
+    const r = await startOnlinePayment("booking_deposit", id);
+    if (r.status !== "redirect") setPayMsg((m) => ({ ...m, [id]: r.message || "Online-Zahlung ist gerade nicht verfügbar." }));
+  }
 
   useEffect(() => {
     (async () => {
@@ -99,7 +108,9 @@ export default function MyBookings() {
             {depositOpen && (
               <div className="bk-pay">
                 <div><span>Anzahlung offen</span><b>{eur(b.deposit_cents)}</b></div>
-                {b.deposit_instructions ? <p>{b.deposit_instructions}</p> : <p>Die Domina schickt dir die Zahlungsdetails.</p>}
+                {online && <button type="button" className="bk-pay-online" onClick={() => void payDeposit(b.id)}>Jetzt online bezahlen (Karte)</button>}
+                {payMsg[b.id] && <p>{payMsg[b.id]}</p>}
+                {b.deposit_instructions ? <p>{online ? "Oder: " : ""}{b.deposit_instructions}</p> : !online && <p>Die Domina schickt dir die Zahlungsdetails.</p>}
               </div>
             )}
             {b.deposit_status === "paid" && <p className="bk-note">Anzahlung von {eur(b.deposit_cents)} erhalten. Restzahlung vor Ort: {eur(Math.max(0, (b.price_cents || 0) - b.deposit_cents - b.rest_paid_cents))}</p>}
