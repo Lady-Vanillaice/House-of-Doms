@@ -38,6 +38,7 @@ const checks=[
  ["call hotline migration present",read("supabase/migrations/050_call_hotline.sql").includes("_bill_call")],
  ["web push wired end to end",read("public/sw.js").includes("addEventListener('push'")&&read("app/api/push/dispatch/route.ts").includes("claim_push_notifications")&&read("supabase/migrations/055_web_push.sql").includes("notifications_push")],
  ["homepage chat wired",read("app/d/[slug]/page.tsx").includes("ChatWidget")&&read("app/chat/page.tsx").includes("reply_site_chat")&&read("supabase/migrations/056_site_chat.sql").includes("send_site_chat_message")],
+ ["worn items wired",read("app/waesche/page.tsx").includes("set_worn_item_status")&&read("app/d/[slug]/waesche/page.tsx").includes("submit_worn_item_request")&&read("supabase/migrations/057_worn_items.sql").includes("Getragene Wäsche")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);
