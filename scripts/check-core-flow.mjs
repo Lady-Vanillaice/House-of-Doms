@@ -6,6 +6,7 @@ const checks=[
  ["switch memberships enabled",read("app/abonnements/page.tsx").includes('"switch"')],
  ["legacy growth demo retired",read("app/growth/page.tsx").includes('redirect("/hub")')],
  ["restricted uploads use secure media RPC",read("app/store/creator-media-publisher.tsx").includes("save_creator_media_secure")],
+ ["profile avatar upload uses own folder",read("app/profil/page.tsx").includes("/avatar/")&&read("supabase/migrations/053_profile_images.sql").includes("site media upload own folder")],
  ["server upload route owns private bucket",read("app/api/creator-media/upload/route.ts").includes("creator-private-media")],
  ["secure media RPC used in store",read("app/store/page.tsx").includes("get_public_creator_media_feed_v2")],
  ["secure media RPC used on creator pages",read("app/d/[slug]/page.tsx").includes("get_creator_media_for_site_v2")],

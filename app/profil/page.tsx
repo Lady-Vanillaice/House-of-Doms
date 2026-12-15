@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "../../lib/supabase/client";
@@ -20,6 +20,7 @@ type Profile = {
   studio_info: string;
   is_verified: boolean;
   visibility: string;
+  avatar_url?: string | null;
 };
 
 const emptyProfile: Profile = {
@@ -36,6 +37,7 @@ const emptyProfile: Profile = {
   studio_info: "",
   is_verified: false,
   visibility: "public",
+  avatar_url: null,
 };
 
 const roleLabels: Record<string, string> = {
@@ -70,6 +72,8 @@ function ProfileContent() {
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
   const [profile, setProfile] = useState<Profile>(emptyProfile);
+  const [uploading, setUploading] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   const initials = useMemo(() => {
     const value = profile.display_name || "House User";
@@ -126,8 +130,10 @@ function ProfileContent() {
     setMessage("");
     try {
       const supabase = createClient();
+      // Das Profilbild wird beim Hochladen separat gespeichert, deshalb hier nicht mitschicken.
+      const { avatar_url: _avatar, ...fields } = profile;
       const { error } = await supabase.from("profile_details").upsert({
-        ...profile,
+        ...fields,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
       if (error) throw error;
@@ -139,6 +145,41 @@ function ProfileContent() {
       setMessage(error instanceof Error ? error.message : "Profil konnte nicht gespeichert werden.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  function startEditing() {
+    if (editing) { setEditing(false); return; }
+    setEditing(true);
+    setMessage("Bearbeiten ist an: Ändere die Felder unten und tippe dann auf „Änderungen speichern“.");
+    window.setTimeout(() => document.querySelector(".profileGrid")?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }
+
+  async function uploadAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { setMessage("Bitte ein Bild als JPG, PNG, WebP oder GIF wählen."); return; }
+    if (file.size > 15 * 1024 * 1024) { setMessage("Das Bild ist zu groß (höchstens 15 MB)."); return; }
+    setUploading(true);
+    setMessage("");
+    try {
+      const supabase = createClient();
+      const { data: authData } = await supabase.auth.getUser();
+      if (!authData.user) throw new Error("Bitte melde dich neu an.");
+      const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
+      const path = `${authData.user.id}/avatar/${crypto.randomUUID()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("domina-site-media").upload(path, file, { contentType: file.type, upsert: false });
+      if (uploadError) throw new Error("Hochladen fehlgeschlagen: " + uploadError.message);
+      const { data: pub } = supabase.storage.from("domina-site-media").getPublicUrl(path);
+      const { error: saveError } = await supabase.from("profile_details").update({ avatar_url: pub.publicUrl, updated_at: new Date().toISOString() }).eq("user_id", authData.user.id);
+      if (saveError) throw new Error("Bild hochgeladen, aber nicht gespeichert: " + saveError.message);
+      setProfile(p => ({ ...p, avatar_url: pub.publicUrl }));
+      setMessage("Profilbild gespeichert.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Bild konnte nicht hochgeladen werden.");
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -161,7 +202,11 @@ function ProfileContent() {
   return <main className="profilePage">
     
     <section className="profileHero">
-      <div className="profileAvatar">{initials}</div>
+      <div className="profileAvatarWrap">
+        <div className="profileAvatar">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profilbild" /> : initials}</div>
+        <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={uploadAvatar} />
+        <button type="button" className="avatarUpload" onClick={() => fileInput.current?.click()} disabled={uploading}>{uploading ? "Lädt hoch …" : profile.avatar_url ? "Bild ändern" : "Bild hochladen"}</button>
+      </div>
       <div className="profileHeroCopy">
         <span className="eyebrow">{profile.visibility === "public" ? "ÖFFENTLICHES PROFIL" : "PRIVATES PROFIL"}</span>
         <h1>{profile.display_name || "Dein Profil"}</h1>
@@ -174,7 +219,7 @@ function ProfileContent() {
         </div>
       </div>
       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-        <><button className="editProfile" onClick={() => setEditing(!editing)}>{editing ? "Vorschau" : "Profil bearbeiten"}</button><button className="editProfile" onClick={signOut}>Abmelden</button></>
+        <><button className="editProfile" onClick={startEditing}>{editing ? "Bearbeiten beenden" : "Profil bearbeiten"}</button><button className="editProfile" onClick={signOut}>Abmelden</button></>
       </div>
     </section>
 
@@ -204,6 +249,6 @@ function ProfileContent() {
 
 
 
-    {editing && <div style={{display:"flex",justifyContent:"flex-end",marginTop:18}}><button className="editProfile" onClick={saveProfile} disabled={saving}>{saving ? "Speichere …" : "Änderungen speichern"}</button></div>}
+    {editing && <div className="profileSaveBar"><span>Bearbeiten ist an</span><button className="editProfile" onClick={saveProfile} disabled={saving}>{saving ? "Speichere …" : "Änderungen speichern"}</button></div>}
   </main>;
 }
