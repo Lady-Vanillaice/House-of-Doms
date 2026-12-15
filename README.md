@@ -32,6 +32,10 @@ Dann `http://localhost:3000` öffnen.
 4. In Supabase Auth die Vercel-Domain als Site URL und `https://DEINE-DOMAIN/auth/callback` als Redirect URL eintragen.
 5. In Vercel neu deployen.
 
+### Datenbank-Updates (Migrationen)
+
+Neue Migrationen werden beim Produktions-Deploy auf Vercel automatisch eingespielt (`scripts/migrate.mjs`, läuft nach `next build`). Details: [docs/migrationen.md](docs/migrationen.md). Neue Dateien heißen `supabase/migrations/NNN_name.sql` mit der nächsten freien Nummer; nie per Hand oder per Supabase-Connector einspielen.
+
 Der `SUPABASE_SERVICE_ROLE_KEY` ist nur für spätere geschützte Server- und Adminfunktionen vorgesehen. Er darf niemals im Browser verwendet oder öffentlich gespeichert werden.
 
 ## Datenmodell
