@@ -177,3 +177,5 @@
 .bk-row-actions{display:flex;flex-wrap:wrap;gap:6px}
 
 .bk-pay-online{margin-top:8px;width:100%;padding:11px 14px;border:1px solid #a27b35;border-radius:8px;background:#8d141b;color:#fff;font-weight:600;cursor:pointer}
+.bk-day .bk-tags b.tentative{color:#9fd3ff}.bk-tentative{border-color:rgba(159,211,255,.45)!important}.bk-tentative .bk-eyebrow{color:#9fd3ff}
+.bk-calendar .bk-day,.bk-day{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:flex-start!important;white-space:normal;overflow:hidden;min-width:0}.bk-day .bk-tags{max-width:100%}

@@ -70,6 +70,8 @@ export type BookableWindow = {
   fully_booked: boolean;
   /** Extra-Zeit: Mindestbuchung in Minuten für dieses Zeitfenster. */
   min_minutes?: number | null;
+  /** Tag ist vorläufig: noch nicht fix, Anfragen erwünscht. */
+  tentative?: boolean;
 };
 
 export type CamTime = { id: string; creator_id: string; cam_date: string; starts_at: string; ends_at: string; note: string | null };
@@ -101,6 +103,10 @@ export type CalendarSpecial = {
   description: string;
   outfit: string | null;
   min_hours: number | null;
+  /** Anzahl: nach so vielen Buchungen an dem Tag verschwindet das Special. */
+  max_count?: number | null;
+  booked_count?: number;
+  sold_out?: boolean;
 };
 
 export const STEP_MINUTES = 15;

@@ -76,13 +76,17 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
       ]);
       setCams((camRows || []) as CamTime[]);
       setVacations((vacRows || []) as Vacation[]);
-      const { data: sp } = await supabase
-        .from("calendar_specials")
-        .select("id,creator_id,special_date,title,description,outfit,min_hours")
-        .in("creator_id", creatorIds)
-        .gte("special_date", berlinDateKey(new Date()))
-        .order("special_date");
-      setSpecials(((sp || []) as CalendarSpecial[]).map((s) => ({ ...s, min_hours: s.min_hours == null ? null : Number(s.min_hours) })));
+      let { data: sp, error: spErr } = await supabase.rpc("get_calendar_specials", { p_creator_ids: creatorIds });
+      if (spErr) {
+        // Fallback, solange das Datenbank-Update (061) noch nicht eingespielt ist.
+        ({ data: sp } = await supabase.from("calendar_specials").select("id,creator_id,special_date,title,description,outfit,min_hours").in("creator_id", creatorIds).gte("special_date", todayKey).order("special_date"));
+      }
+      // Ausgebuchte Specials (Anzahl erreicht) und Specials ohne freie Zeit an dem Tag werden ausgeblendet.
+      const freeOn = (creator: string, day: string) => list.some((w) => w.creator_id === creator && w.event_date === day && !w.fully_booked);
+      const hasWindows = (creator: string, day: string) => list.some((w) => w.creator_id === creator && w.event_date === day);
+      setSpecials(((sp || []) as CalendarSpecial[])
+        .filter((s) => !s.sold_out && (!hasWindows(s.creator_id, s.special_date) || freeOn(s.creator_id, s.special_date)))
+        .map((s) => ({ ...s, min_hours: s.min_hours == null ? null : Number(s.min_hours) })));
     }
     // Direktlink: ?date=JJJJ-MM-TT&start=HH:MM öffnet den Tag (und das passende Zeitfenster).
     const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -158,6 +162,7 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
             const cam = cams.some((c) => c.cam_date === key);
             const min = Math.max(0, ...ws.filter((w) => !w.fully_booked).map((w) => w.min_minutes ?? 0)) || null;
             const content = ws.some((w) => w.is_content_shoot && !w.fully_booked);
+            const tentative = ws.some((w) => w.tentative && !w.fully_booked);
             return (
               <button
                 type="button"
@@ -170,6 +175,7 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
                 {key >= today && (
                   <span className="bk-tags">
                     {sp && <b>Special</b>}
+                    {!full && !vac && tentative && <b className="tentative">Vorläufig</b>}
                     {!full && !vac && content && <b>Content</b>}
                     {cam && <b className="cam">Cam</b>}
                     {!full && !vac && min && <b>Extra</b>}
@@ -220,6 +226,12 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
                 <p>An diesem Tag gibt es Cam-Sessions, also Online-Erziehung live per Cam.</p>
               </div>
             )}
+            {dayWindows.some((w) => w.tentative && !w.fully_booked) && (
+              <div className="bk-extra bk-tentative">
+                <span className="bk-eyebrow">VORLÄUFIG</span>
+                <p>Dieser Tag ist noch nicht fix. Anfragen sind ausdrücklich erwünscht, du bekommst eine Rückmeldung.</p>
+              </div>
+            )}
             {dayMin && !dayFull && (
               <div className="bk-extra">
                 <span className="bk-eyebrow">EXTRA-ZEIT · MINDESTBUCHUNG</span>
@@ -239,6 +251,8 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
                     {!creatorId && w.creator_name}
                     {w.session_mode !== "single" && w.duo_partner ? ` mit ${w.duo_partner}` : ""}
                   </span>
+                  {w.studio_name && <small>Studio: {w.studio_name}{w.room ? ` · ${w.room}` : ""}</small>}
+                  {w.tentative && !w.fully_booked && <small>Vorläufig · Anfragen erwünscht</small>}
                   {w.session_mode === "flex" && <small>Single verfügbar – Duo verfügbar</small>}
                   {w.min_minutes && !w.fully_booked ? <small>Extra-Zeit · {minHoursShort(w.min_minutes)}</small> : null}
                 </div>
