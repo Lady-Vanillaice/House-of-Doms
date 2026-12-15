@@ -1,0 +1,40 @@
+.psPage{min-height:100vh;background:radial-gradient(circle at 50% 0,rgba(139,20,33,.22),transparent 34%),linear-gradient(180deg,#080604,#030303 55%,#080604);color:#f2e8da;padding:0 20px 80px;font-family:Arial,Helvetica,sans-serif}
+.psHero{max-width:1180px;margin:0 auto;padding:40px 0 34px}
+.psBack{color:#dfb56b;text-decoration:none;font-weight:900;letter-spacing:.06em;font-size:.85rem}
+.psHero>span{display:block;margin-top:46px;color:#d2a255;font-size:.7rem;font-weight:900;letter-spacing:.22em}
+.psHero h1{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.4rem,6.5vw,5.6rem);line-height:.98;margin:16px 0 20px}
+.psHero p{max-width:760px;color:#b5a69b;line-height:1.75;font-size:1.05rem;margin:0}
+.psFilter{max-width:1180px;margin:0 auto 22px;display:flex;gap:8px;flex-wrap:wrap}
+.psFilter button{border:1px solid rgba(218,168,83,.35);background:#0b0907;color:#d8aa5f;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer}
+.psFilter button.on{background:#8b1421;border-color:#8b1421;color:#fff}
+.psInfo{max-width:1180px;margin:30px auto;color:#a99c92}
+.psGrid{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.psCard{border:1px solid rgba(218,168,83,.18);background:linear-gradient(145deg,rgba(18,14,11,.96),rgba(8,7,6,.98));box-shadow:0 22px 55px rgba(0,0,0,.25);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.psGallery{position:relative;background:#120d0c}
+.psGallery>img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.psGallery.empty{aspect-ratio:4/5;display:grid;place-items:center;font-family:Georgia,serif;font-size:2rem;color:#d2a255;background:radial-gradient(circle,#2a0d12,#0b0807)}
+.psThumbs{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px}
+.psThumbs button{width:48px;height:48px;padding:0;border:2px solid rgba(255,255,255,.35);border-radius:8px;overflow:hidden;background:#000;cursor:pointer}
+.psThumbs button.on{border-color:#e7bd70}
+.psThumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.psBody{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.psTags{display:flex;gap:6px;flex-wrap:wrap}
+.psTags span{font-size:.68rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#d2a255;border:1px solid rgba(218,168,83,.3);padding:4px 8px;border-radius:999px}
+.psBody h2{font-family:Georgia,serif;font-weight:500;font-size:1.9rem;margin:4px 0 0}
+.psBody h3{margin:0;color:#e7bd70;font-size:1rem;font-weight:700}
+.psBody p{margin:0;color:#aa9c92;line-height:1.65;white-space:pre-line}
+.psDeal{display:grid;gap:8px;margin-top:4px;padding:14px;border:1px dashed rgba(231,189,112,.5);border-radius:12px;background:rgba(139,20,33,.14)}
+.psDeal strong{color:#f2e8da}
+.psCode{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 12px;text-align:left;border:0;background:#0b0907;border-radius:10px;padding:10px 14px;cursor:pointer;color:#f2e8da}
+.psCode small{grid-column:1/-1;color:#a99c92;font-size:.62rem;letter-spacing:.2em;font-weight:900}
+.psCode b{font-family:monospace;font-size:1.35rem;color:#e7bd70;letter-spacing:.08em}
+.psCode em{font-style:normal;color:#a99c92;font-size:.78rem;justify-self:end}
+.psActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.psBuy,.psInsta{text-decoration:none;font-weight:900;padding:13px 18px;border-radius:10px}
+.psBuy{background:#8b1421;color:#fff;flex:1;text-align:center}
+.psInsta{border:1px solid rgba(218,168,83,.4);color:#d8aa5f}
+.psNote{max-width:1180px;margin:30px auto 0;padding:26px;border:1px solid rgba(218,168,83,.17);background:linear-gradient(145deg,rgba(19,15,12,.94),rgba(8,7,6,.96));border-radius:16px}
+.psNote strong{display:block;color:#e5bb6e;font-family:Georgia,serif;font-size:1.6rem;margin-bottom:8px}
+.psNote p{margin:0 0 10px;color:#a99c92;line-height:1.7}.psNote a{color:#dfb56b}
+.psNote small{color:#776c65;line-height:1.6}
+@media(max-width:560px){.psPage{padding:0 14px 60px}.psGrid{grid-template-columns:1fr}.psHero{padding:26px 0 24px}.psHero>span{margin-top:30px}.psHero p{font-size:.96rem}}
