@@ -7,7 +7,7 @@ import "../auszahlungen/payouts.css";
 import "../agentur/agentur.css";
 
 type Geworben = { display_name: string; role: string; created_at: string; bonus_paid_at: string | null };
-const ROLLE: Record<string, string> = { dom: "Domina", domina: "Domina", switch: "Switch", sub: "Sub", sklave: "Sub" };
+const ROLLE: Record<string, string> = { dom: "Member of the House", domina: "Member of the House", switch: "Switch", sub: "Sub", sklave: "Sub" };
 
 export default function WerbenPage() {
   const [state, setState] = useState<"loading" | "denied" | "ready">("loading");
@@ -30,10 +30,10 @@ export default function WerbenPage() {
   }, []);
 
   if (state === "loading") return <main className="poPage"><p>Wird geladen …</p></main>;
-  if (state === "denied") return <main className="poPage"><p>Dieser Bereich ist nur für Dominas.</p></main>;
+  if (state === "denied") return <main className="poPage"><p>Dieser Bereich ist nur für Members of the House.</p></main>;
 
   const link = `${typeof window !== "undefined" ? window.location.origin : "https://www.house-of-doms.com"}/fuer-dominas?ref=${code}`;
-  const text = `Ich bin auf House of Doms – der Plattform für Dominas mit Studio-Kalender, Content, Memberships und Langzeiterziehung. Melde dich über meinen Link an: ${link}`;
+  const text = `Ich bin auf House of Doms – der Plattform für Members of the House mit Studio-Kalender, Content, Memberships und Langzeiterziehung. Melde dich über meinen Link an: ${link}`;
   const kopieren = async () => { await navigator.clipboard.writeText(link).catch(() => {}); setKopiert(true); setTimeout(() => setKopiert(false), 2000); };
   const domCount = liste.filter((x) => ["dom", "domina", "switch"].includes(x.role)).length;
 
@@ -41,14 +41,14 @@ export default function WerbenPage() {
     <main className="poPage">
       <header className="poHero">
         <Link href="/hub">← Creator-Bereich</Link>
-        <span className="poEyebrow">DOMINAS WERBEN DOMINAS</span>
+        <span className="poEyebrow">MEMBERS WERBEN MEMBERS</span>
         <h1>Hol deine Kolleginnen ins House.</h1>
-        <p>Teile deinen persönlichen Link. Wer sich darüber neu anmeldet, wird dir zugeordnet. Für jede geworbene Domina, die aktiv wird, bekommst du einen Bonus von House of Doms.</p>
+        <p>Teile deinen persönlichen Link. Wer sich darüber neu anmeldet, wird dir zugeordnet. Für jedes geworbene Member of the House bekommst du 50 € Bonus von House of Doms.</p>
       </header>
 
       <section className="poStats" style={{ maxWidth: 1000 }}>
         <article><span>Geworben</span><strong>{liste.length}</strong></article>
-        <article><span>davon Dominas</span><strong>{domCount}</strong></article>
+        <article><span>davon Members of the House</span><strong>{domCount}</strong></article>
         <article><span>Bonus ausgezahlt</span><strong>{liste.filter((x) => x.bonus_paid_at).length}</strong></article>
         <article><span>Bonus offen</span><strong>{liste.filter((x) => !x.bonus_paid_at && ["dom", "domina", "switch"].includes(x.role)).length}</strong></article>
       </section>
@@ -72,7 +72,7 @@ export default function WerbenPage() {
             {liste.map((x, i) => (
               <li key={i}>
                 <div><strong>{x.display_name}</strong><small>{ROLLE[x.role] ?? x.role} · seit {new Date(x.created_at).toLocaleDateString("de-DE")}</small></div>
-                <div><small>{x.bonus_paid_at ? `Bonus ausgezahlt am ${new Date(x.bonus_paid_at).toLocaleDateString("de-DE")}` : ["dom", "domina", "switch"].includes(x.role) ? "Bonus offen" : "–"}</small></div>
+                <div><small>{x.bonus_paid_at ? `50 € Bonus ausgezahlt am ${new Date(x.bonus_paid_at).toLocaleDateString("de-DE")}` : ["dom", "domina", "switch"].includes(x.role) ? "50 € Bonus offen" : "–"}</small></div>
               </li>
             ))}
           </ul>
