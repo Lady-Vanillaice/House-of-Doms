@@ -66,7 +66,10 @@ export default function BookingSettingsPage() {
     setRestUnsup(euroInput(s.rest_time_unsupervised_cents));
     setRestSup(euroInput(s.rest_time_supervised_cents));
     setDepositFixed(s.deposit_mode === "fixed" ? euroInput(s.deposit_value) : "50");
-    const { data: sp } = await supabase.rpc("get_calendar_specials", { p_creator_ids: [auth.user.id] });
+    let { data: sp, error: spErr } = await supabase.rpc("get_calendar_specials", { p_creator_ids: [auth.user.id] });
+    if (spErr) {
+      ({ data: sp } = await supabase.from("calendar_specials").select("id,creator_id,special_date,title,description,outfit,min_hours").eq("creator_id", auth.user.id).gte("special_date", berlinDateKey(new Date())).order("special_date"));
+    }
     setSpecials((sp || []) as CalendarSpecial[]);
     const { data: wl } = await supabase
       .from("calendar_waitlist")
@@ -281,7 +284,7 @@ function Specials({ uid, specials, reload, setMsg }: { uid: string; specials: Ca
     }
     const supabase = createClient();
     const { error } = await supabase.from("calendar_specials").upsert(
-      { creator_id: uid, special_date: date, title: title.trim(), description: description.trim(), outfit: outfit.trim() || null, min_hours: parsed, max_count: count },
+      { creator_id: uid, special_date: date, title: title.trim(), description: description.trim(), outfit: outfit.trim() || null, min_hours: parsed, ...(count != null ? { max_count: count } : {}) },
       { onConflict: "creator_id,special_date" },
     );
     if (error) {

@@ -76,7 +76,11 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
       ]);
       setCams((camRows || []) as CamTime[]);
       setVacations((vacRows || []) as Vacation[]);
-      const { data: sp } = await supabase.rpc("get_calendar_specials", { p_creator_ids: creatorIds });
+      let { data: sp, error: spErr } = await supabase.rpc("get_calendar_specials", { p_creator_ids: creatorIds });
+      if (spErr) {
+        // Fallback, solange das Datenbank-Update (061) noch nicht eingespielt ist.
+        ({ data: sp } = await supabase.from("calendar_specials").select("id,creator_id,special_date,title,description,outfit,min_hours").in("creator_id", creatorIds).gte("special_date", todayKey).order("special_date"));
+      }
       // Ausgebuchte Specials (Anzahl erreicht) und Specials ohne freie Zeit an dem Tag werden ausgeblendet.
       const freeOn = (creator: string, day: string) => list.some((w) => w.creator_id === creator && w.event_date === day && !w.fully_booked);
       const hasWindows = (creator: string, day: string) => list.some((w) => w.creator_id === creator && w.event_date === day);
