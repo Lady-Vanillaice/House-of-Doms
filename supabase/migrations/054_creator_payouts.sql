@@ -1,4 +1,4 @@
--- 053: Auszahlungen an Dominas.
+-- 054: Auszahlungen an Dominas.
 -- Jede Domina stellt selbst ein, wie oft (wöchentlich / alle zwei Wochen / monatlich) und wohin
 -- sie ausgezahlt wird. Die Einnahmen kommen aus payment_checkouts (Migration 052).
 -- Plattformabgabe laut Gebührenmodell: Abos 20 %, Medien 20 %, Studio-Anzahlungen 5 %.
