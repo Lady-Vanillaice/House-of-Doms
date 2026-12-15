@@ -36,6 +36,7 @@ const checks=[
  ["vacation only hides that domina in shared calendar",read("app/kalender/booking/booking-calendar.tsx").includes("windowsOn")],
  ["price change resets fully paid",read("supabase/migrations/047_preparation_longterm.sql").includes("slot_bookings_recalc_fully_paid")],
  ["call hotline migration present",read("supabase/migrations/050_call_hotline.sql").includes("_bill_call")],
+ ["web push wired end to end",read("public/sw.js").includes("addEventListener('push'")&&read("app/api/push/dispatch/route.ts").includes("claim_push_notifications")&&read("supabase/migrations/054_web_push.sql").includes("notifications_push")],
  ["moderation connected",read("app/plattform-admin/page.tsx").includes("get_platform_reports")],
 ];
 const failed=checks.filter(([,ok])=>!ok);

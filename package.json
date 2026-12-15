@@ -14,12 +14,14 @@
     "@supabase/supabase-js": "2.110.8",
     "next": "15.5.18",
     "react": "19.0.6",
-    "react-dom": "19.0.6"
+    "react-dom": "19.0.6",
+    "web-push": "4.0.0"
   },
   "devDependencies": {
     "@types/node": "22.13.10",
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",
+    "@types/web-push": "3.6.4",
     "typescript": "5.8.2"
   }
 }
