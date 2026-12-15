@@ -93,7 +93,7 @@ function PriceList({ profile }: { profile: BookingProfile }) {
         <div className="bk-slot" style={{ flexDirection: "column", alignItems: "flex-start" }}>
           <span>Duo-Session</span>
           <strong style={{ font: "24px Georgia,serif", color: "#d6b56a" }}>{eur(profile.duo_hourly_price_cents)}</strong>
-          <span>je angefangener Stunde &amp; Domina</span>
+          <span>je angefangener Stunde &amp; Person</span>
         </div>
         {profile.rest_time_enabled && (
           <div className="bk-slot" style={{ flexDirection: "column", alignItems: "flex-start" }}>

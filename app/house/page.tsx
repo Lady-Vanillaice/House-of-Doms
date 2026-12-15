@@ -18,7 +18,7 @@ const sections=[
  ["Studio","Studios und verfügbare Zeiten","/studios"],
  ["Store","Digitale Inhalte und Angebote","/store"],
  ["Tribute","Tribute und Finanzdynamiken","/tribute"],
- ["Homepage","Domina-Homepage, SEO und Kontakt verwalten","/homepage-builder"],
+ ["Homepage","Deine Homepage, SEO und Kontakt verwalten","/homepage-builder"],
  ["Bewerbungen","Neue House-Verbindungen live prüfen","/bewerbungen"],
  ["Benachrichtigungen","In-App, E-Mail- und Push-Einstellungen","/benachrichtigungen/einstellungen"],
  ["Rechte & Rollen","Delegierte House-Rechte verwalten","/house-rechte"],

@@ -219,7 +219,7 @@ export default function HotlineSettingsPage() {
           <div className="hotlineHead">
             <span>HOTLINE</span>
             <h1>Telefon & Video</h1>
-            <p>Dieser Bereich ist für Dominas. Als Kund:in rufst du eine Domina direkt auf ihrer Seite an. Dein Guthaben findest du unter <Link href="/guthaben">Guthaben</Link>.</p>
+            <p>Dieser Bereich ist für Members of the House. Als Kund:in rufst du ein Member of the House direkt auf seiner Seite an. Dein Guthaben findest du unter <Link href="/guthaben">Guthaben</Link>.</p>
           </div>
         </div>
       </main>

@@ -376,7 +376,7 @@ export default function BookingPanel({
               ) : (
                 <small>Keine Anzahlung nötig. Bezahlt wird vor Ort.</small>
               )}
-              {effectiveType === "duo" && <small>Duo: Preis je angefangener Stunde und pro Domina.</small>}
+              {effectiveType === "duo" && <small>Duo: Preis je angefangener Stunde und pro Person.</small>}
             </div>
 
             <label className="bk-check">

@@ -86,9 +86,9 @@ export default function ExperienceLayer() {
         <div className="entranceAuthCard">
           <small>{t.welcome}</small>
           <h2>Anmelden oder registrieren</h2>
-          <p>Betritt dein persönliches House als Dom/Domina oder Sub/Sklave.</p>
+          <p>Betritt dein persönliches House als Member of the House oder Sub/Sklave.</p>
           <div className="entranceAuthActions"><a href="/anmelden">Anmelden</a><a href="/anmelden?tab=register">Registrieren</a></div>
-          <div className="entranceRoles"><span>DOM / DOMINA</span><span>SUB / SKLAVE</span></div>
+          <div className="entranceRoles"><span>MEMBER OF THE HOUSE</span><span>SUB / SKLAVE</span></div>
         </div>
       </div>
     </div>}

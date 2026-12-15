@@ -134,7 +134,7 @@ export default function CustomersPage() {
       <div className="bk-admin" style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
         <header>
           <Link href="/kalender" style={{ color: "#d6b56a", textDecoration: "none" }}>← Kalender</Link>
-          <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · KUNDEN</span>
+          <span className="bk-eyebrow" style={{ marginTop: 18 }}>MEMBER OF THE HOUSE · KUNDEN</span>
           <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Kundenliste</h1>
           <p style={{ color: "#aaa1ae", margin: 0 }}>
             Deine Kunden aus allen Buchungen, mit Session-Historie und persönlichen Hinweisen. Nur du siehst diese Angaben.{" "}

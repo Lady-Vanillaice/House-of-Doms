@@ -34,7 +34,7 @@ const studios: Studio[] = [
     accessible: false,
     transit: "U-Bahn ca. 6 Min.",
     amenities: ["Dusche", "Umkleide", "Parken", "Privater Eingang", "Foto-Licht"],
-    sessionTypes: ["Private Sessions", "Fotoshooting", "Dom/Domina vor Ort"],
+    sessionTypes: ["Private Sessions", "Fotoshooting", "Member of the House vor Ort"],
     nextSlots: ["08. Aug. · 18:00", "10. Aug. · 12:00", "12. Aug. · 20:00"]
   },
   {
@@ -66,7 +66,7 @@ const studios: Studio[] = [
     accessible: false,
     transit: "Parkhaus ca. 2 Min.",
     amenities: ["Privater Eingang", "Parken", "Umkleide", "Getränke"],
-    sessionTypes: ["Private Sessions", "Dom/Domina vor Ort"],
+    sessionTypes: ["Private Sessions", "Member of the House vor Ort"],
     nextSlots: ["13. Aug. · 15:00"]
   }
 ];

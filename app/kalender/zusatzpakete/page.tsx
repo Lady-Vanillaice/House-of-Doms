@@ -118,7 +118,7 @@ export default function ExtrasPage() {
       <div className="bk-admin" style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
         <header>
           <Link href="/kalender" style={{ color: "#d6b56a", textDecoration: "none" }}>← Kalender</Link>
-          <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · ZUSATZ-PAKETE</span>
+          <span className="bk-eyebrow" style={{ marginTop: 18 }}>MEMBER OF THE HOUSE · ZUSATZ-PAKETE</span>
           <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Vorbereitung &amp; Langzeiterziehung</h1>
           <p style={{ color: "#aaa1ae", margin: 0 }}>
             Nachrichten-Tage und Aufgaben-Tage mit deinen Ideen pro Tag. Zahlungen der Langzeiterziehung landen automatisch im <Link href="/kassenbuch" style={{ color: "#d6b56a" }}>Kassenbuch</Link>. Preise unter{" "}

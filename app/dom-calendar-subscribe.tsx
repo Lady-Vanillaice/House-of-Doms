@@ -77,7 +77,7 @@ export default function DomCalendarSubscribe() {
       padding: 16,
       color: "#f7f2f8"
     }}>
-      <div style={{fontSize: 10, letterSpacing: ".22em", color: "#d6b56a", marginBottom: 6}}>DOM / DOMINA · PRIVAT</div>
+      <div style={{fontSize: 10, letterSpacing: ".22em", color: "#d6b56a", marginBottom: 6}}>MEMBER OF THE HOUSE · PRIVAT</div>
       <strong style={{display: "block", fontSize: 18, marginBottom: 6}}>📱 Handy-Kalender</strong>
       <p style={{fontSize: 12, lineHeight: 1.5, opacity: .72, margin: "0 0 12px"}}>
         Studio-Zeitfenster und bestätigte Sessions (auch externe Termine) automatisch im Apple- oder Google-Kalender. Für Farben: Single und Duo getrennt abonnieren. Der Link ist privat und gehört nur zu deinem House.

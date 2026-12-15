@@ -11,7 +11,7 @@ const copy={
     back:"Zurück zur Startseite",
     kicker:"HOUSE OF DOMS · GEBÜHRENMODELL",
     title:"Transparent. Einfach. Planbar.",
-    lead:"Dominas sollen vorab genau wissen, welche Abgaben entstehen. Das Modell trennt digitale Umsätze, Tribute, Sessions und optionale Zusatzleistungen klar voneinander.",
+    lead:"Members of the House sollen vorab genau wissen, welche Abgaben entstehen. Das Modell trennt digitale Umsätze, Tribute, Sessions und optionale Zusatzleistungen klar voneinander.",
     items:[
       ["20 %","Abonnements","Wiederkehrende Mitgliedschaften und Abo-Umsätze über House of Doms."],
       ["10 %","Zahlsklave / Tribute","Tribute, Geschenke und Zahlungen ohne zusätzliche digitale Leistung."],
@@ -23,14 +23,14 @@ const copy={
       ["29,90 €","Homepage Pro / Monat","Optionale eigene House-Präsenz mit erweiterter Homepage, Branding und zusätzlichen Präsentationsfunktionen."]
     ],
     providerTitle:"Zahlungsanbieter",
-    providerText:"Gebühren des Zahlungsdienstleisters werden von der Auszahlung der Domina abgezogen. House of Doms trägt diese Transaktionskosten nicht.",
+    providerText:"Gebühren des Zahlungsdienstleisters werden von der Auszahlung abgezogen. House of Doms trägt diese Transaktionskosten nicht.",
     freeTitle:"Einstieg bleibt kostenlos",
-    freeText:"Registrierung und normales Domina-Profil bleiben ohne Anmeldegebühr. Kosten entstehen erst bei Umsätzen oder bei freiwilligen Zusatzpaketen.",
+    freeText:"Registrierung und normales Profil bleiben ohne Anmeldegebühr. Kosten entstehen erst bei Umsätzen oder bei freiwilligen Zusatzpaketen.",
     tiersTitle:"Umsatzbonus bei Abonnements",
     tiersLead:"Wer mehr Umsatz über House of Doms abwickelt, kann von einer niedrigeren Abo-Provision profitieren.",
     tiers:[["Bis 2.500 € / Monat","20 %"],["2.500–7.500 € / Monat","18 %"],["Über 7.500 € / Monat","15 %"]],
     exampleTitle:"Beispiel",
-    exampleText:"Bei 100 € Tribut: 10 € Plattformabgabe. Die Zahlungsanbieter-Gebühr wird zusätzlich von der Domina-Auszahlung abgezogen. Der verbleibende Betrag wird an die Domina ausgezahlt.",
+    exampleText:"Bei 100 € Tribut: 10 € Plattformabgabe. Die Zahlungsanbieter-Gebühr wird zusätzlich von der Auszahlung abgezogen. Der verbleibende Betrag wird an das Member of the House ausgezahlt.",
     note:"Alle Preise, Leistungen, Plattformabgaben und Zahlungsanbieter-Gebühren sollen vor Abschluss einer Zahlung transparent angezeigt werden."
   },
   en:{

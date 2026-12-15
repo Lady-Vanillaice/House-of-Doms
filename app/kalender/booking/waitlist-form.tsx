@@ -44,7 +44,7 @@ export default function WaitlistForm({ creatorId, date, defaultName = "", defaul
         <p>
           {result === "already"
             ? "Du stehst für diesen Tag bereits auf der Warteliste."
-            : "Danke. Du bist jetzt auf der Warteliste. Wenn etwas frei wird, kann die Domina dich anhand deines Zeitfensters kontaktieren."}
+            : "Danke. Du bist jetzt auf der Warteliste. Wenn etwas frei wird, kann das Member of the House dich anhand deines Zeitfensters kontaktieren."}
         </p>
       </div>
     );

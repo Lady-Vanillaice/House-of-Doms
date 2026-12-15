@@ -68,7 +68,7 @@ export default function WalletPage() {
 
   async function setPayout(id: string, status: "paid" | "rejected") {
     const supabase = createClient();
-    const note = status === "rejected" ? window.prompt("Grund für die Ablehnung (sieht die Domina):") || "" : "";
+    const note = status === "rejected" ? window.prompt("Grund für die Ablehnung (sieht das Member of the House):") || "" : "";
     const { error } = await supabase.rpc("admin_set_call_payout_status", { p_id: id, p_status: status, p_note: note });
     if (error) setMsg(error.message);
     await load();
@@ -133,7 +133,7 @@ export default function WalletPage() {
             </form>
             <section className="hotlineCard wide">
               <span>ADMIN</span>
-              <h2>Auszahlungen an Dominas</h2>
+              <h2>Auszahlungen an Members of the House</h2>
               {payouts.length === 0 ? (
                 <p>Keine Auszahlungen.</p>
               ) : (
