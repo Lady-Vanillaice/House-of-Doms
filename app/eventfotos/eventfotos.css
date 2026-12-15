@@ -1,0 +1,12 @@
+.evGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:24px}
+.evGrid figure{margin:0;position:relative;background:#0d0b09;border:1px solid #3b3022}
+.evGrid img,.evGrid video{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.evGrid figcaption{padding:10px 12px;font-size:.85rem;color:#cbbba8;line-height:1.45}
+.evGrid figcaption a{color:#cda45c;text-decoration:none;font-weight:700}
+.evGrid .evStatus{position:absolute;top:8px;left:8px;font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 8px}
+.evStatus.pruefung{background:#3b3022;color:#e7bd70}.evStatus.frei{background:#123b22;color:#8fe0a8}.evStatus.abgelehnt{background:#3a1515;color:#ff9aa5}
+.evGrid .evBtns{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.evGrid .evBtns button,.evGrid .evBtns a{background:#1a1410;color:#f2e8da;border:1px solid #3b3022;padding:6px 10px;cursor:pointer;font:inherit;font-size:.8rem;text-decoration:none}
+.evGrid .evBtns .ok{background:#123b22;border-color:#1f5c35}
+.evUpload{display:grid;gap:10px}
+.evDrop{border:1px dashed #cda45c;padding:26px;text-align:center;color:#cda45c;cursor:pointer}

@@ -29,3 +29,7 @@
 .pkgGrid small{color:#b9afb2}
 .pkgGrid .cta{margin-top:6px}
 @media(max-width:760px){.priceSection .calcBox{grid-template-columns:1fr}.priceSection .calcFields{grid-template-columns:1fr}.priceSection .calcSum{border-left:0;padding-left:0;border-top:1px solid rgba(255,255,255,.1);padding-top:14px}}
+.eventStrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:18px}
+.eventStrip figure{margin:0;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1)}
+.eventStrip img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+.eventStrip figcaption{padding:8px 10px;font-size:.85rem;color:#b9afb2}
