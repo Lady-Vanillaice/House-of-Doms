@@ -19,7 +19,7 @@ export default function CalendarRoleGuard() {
 
   return <div className="calendarRoleGuard">
     <span>Ansicht</span>
-    <button className={role === "dom" ? "active" : ""} onClick={() => setRole("dom")}>Dom / Domina</button>
+    <button className={role === "dom" ? "active" : ""} onClick={() => setRole("dom")}>Member of the House</button>
     <button className={role === "sub" ? "active" : ""} onClick={() => setRole("sub")}>Sub / Sklave</button>
     <small>{role === "dom" ? "Erstellt Aufgaben, Studio-Tage und Slots" : "Erfüllt Aufgaben und bucht freie Sessions"}</small>
     <style jsx global>{`

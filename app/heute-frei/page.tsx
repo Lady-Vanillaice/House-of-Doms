@@ -72,7 +72,7 @@ export default function HeuteFreiPage() {
         <Link href="/discover">← Discover</Link>
         <span className="poEyebrow">SPONTAN VERFÜGBAR</span>
         <h1>Heute frei.</h1>
-        <p>Diese Dominas haben heute noch Zeit, im Studio, online, am Telefon oder für einen Hausbesuch. Schnell sein lohnt sich.</p>
+        <p>Diese Members of the House haben heute noch Zeit, im Studio, online, am Telefon oder für einen Hausbesuch. Schnell sein lohnt sich.</p>
       </header>
 
       {dom && (

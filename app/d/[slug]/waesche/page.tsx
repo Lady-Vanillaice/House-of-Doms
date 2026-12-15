@@ -14,7 +14,7 @@ const steps = [
   "Bist du einverstanden, bekommst du die Zahlungsinfos.",
   "Nach der Zahlung wird dein Stück getragen, luftdicht eingeschweißt und diskret verschickt.",
 ];
-const rules = ["Nur ab 18 Jahren.", "Bezahlt wird im Voraus.", "Luftdicht eingeschweißt, damit der Duft erhalten bleibt.", "Diskreter Versand in neutraler Verpackung.", "Was getragen wird und wie lange, entscheidet am Ende die Domina."];
+const rules = ["Nur ab 18 Jahren.", "Bezahlt wird im Voraus.", "Luftdicht eingeschweißt, damit der Duft erhalten bleibt.", "Diskreter Versand in neutraler Verpackung.", "Was getragen wird und wie lange, entscheidet am Ende das Member of the House."];
 
 export default function WornItemsPage() {
   const params = useParams<{ slug: string }>();

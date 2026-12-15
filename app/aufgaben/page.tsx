@@ -140,7 +140,7 @@ export default function TasksPage() {
       });
       if (error) throw error;
       setEvidenceText(v => ({...v,[task.id]:""})); setEvidenceFiles(v => ({...v,[task.id]:[]}));
-      setMessage("Nachweis eingereicht. Dom/Domina kann ihn jetzt prüfen.");
+      setMessage("Nachweis eingereicht. Member of the House kann ihn jetzt prüfen.");
       await load();
     } catch (error:any) {
       setMessage(`Supabase: ${error?.message || "Einreichung fehlgeschlagen"}`);
@@ -169,12 +169,12 @@ export default function TasksPage() {
   }
 
   return <main className="tasksPage">
-    <header><div><Link href="/">← Zurück ins House</Link><span>HOUSE OF DOMS</span><h1>Aufgaben</h1><p>{isDom ? "Aufgaben vorbereiten, einem House-Mitglied zuweisen und zeitgesteuert freigeben." : "Deine Aufgaben werden erst zum festgelegten Zeitpunkt vollständig sichtbar."}</p></div><div className="roleBadge">{isDom ? "Dom / Domina" : "Sub / Sklave"}</div></header>
+    <header><div><Link href="/">← Zurück ins House</Link><span>HOUSE OF DOMS</span><h1>Aufgaben</h1><p>{isDom ? "Aufgaben vorbereiten, einem House-Mitglied zuweisen und zeitgesteuert freigeben." : "Deine Aufgaben werden erst zum festgelegten Zeitpunkt vollständig sichtbar."}</p></div><div className="roleBadge">{isDom ? "Member of the House" : "Sub / Sklave"}</div></header>
     {message && <div className="taskMessage">{message}</div>}
     {loading ? <section className="panel">Aufgaben werden geladen …</section> : <>
       {!isDom && plannedCount > 0 && <section className="teaser"><strong>{plannedCount} Aufgabe{plannedCount>1?"n":""} geplant</strong><span>Bis zur Freigabe bleiben Titel und Inhalt verborgen.</span></section>}
       {isDom ? <section className="taskGrid">
-        <form className="panel" onSubmit={addTask}><span className="eyebrow">DOM / DOMINA</span><h2>Aufgabe vorbereiten</h2><TaskAiAssistant onApply={applyAiDraft}/>
+        <form className="panel" onSubmit={addTask}><span className="eyebrow">MEMBER OF THE HOUSE</span><h2>Aufgabe vorbereiten</h2><TaskAiAssistant onApply={applyAiDraft}/>
           <label>Für Sub / Sklave<select value={assignedTo} onChange={e=>setAssignedTo(e.target.value)}><option value="">House-Mitglied wählen</option>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name} · {m.role}</option>)}</select></label>
           {members.length===0 && <p className="emptyHint">Noch kein aktiver Sub/Sklave im House. Nach einer angenommenen Bewerbung erscheint die Person hier.</p>}
           <label>Titel<input value={title} onChange={e=>setTitle(e.target.value)} /></label>

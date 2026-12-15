@@ -25,7 +25,7 @@ async function dom() {
   const { data: auth } = await s.auth.getUser();
   if (!auth.user) return { error: fehler(401, "Nicht angemeldet.") } as const;
   const { data: isDom } = await s.rpc("cashbook_is_dom");
-  if (!isDom) return { error: fehler(403, "Nur für Dominas.") } as const;
+  if (!isDom) return { error: fehler(403, "Nur für Members of the House.") } as const;
   return { s, user: auth.user, agentur: !!auth.user.user_metadata?.agentur?.aktiv } as const;
 }
 

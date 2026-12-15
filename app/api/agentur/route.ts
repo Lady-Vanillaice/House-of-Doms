@@ -1,4 +1,4 @@
-// Agentur-Konto per Haken (Wunsch 15.12.): Dominas können sich zusätzlich bei der
+// Agentur-Konto per Haken (Wunsch 15.12.): Members of the House können sich zusätzlich bei der
 // Herzblutmadls Künstleragentur (agentur-herzblutmadls.com) anmelden und dort Shows anbieten.
 // Diese Route spricht serverseitig mit /api/hod/konto der Agentur (Schlüssel HOD_AGENTUR_SECRET).
 import { NextRequest, NextResponse } from "next/server";
@@ -21,7 +21,7 @@ async function dom() {
   const { data: auth } = await s.auth.getUser();
   if (!auth.user) return { error: fehler(401, "Nicht angemeldet.") } as const;
   const { data: isDom } = await s.rpc("cashbook_is_dom");
-  if (!isDom) return { error: fehler(403, "Nur für Dominas.") } as const;
+  if (!isDom) return { error: fehler(403, "Nur für Members of the House.") } as const;
   if (!auth.user.email) return { error: fehler(400, "Dein Konto hat keine E-Mail-Adresse.") } as const;
   return { s, user: auth.user } as const;
 }
@@ -70,7 +70,7 @@ export async function POST(req: NextRequest) {
     d.s.from("domina_sites").select("slug").eq("owner_id", d.user.id).maybeSingle(),
     d.s.from("profile_details").select("avatar_url").eq("user_id", d.user.id).maybeSingle(),
   ]);
-  // Dominas werben Dominas: wer hat sie geworben? (Agentur ordnet sie dort derselben Domina zu)
+  // Members werben Members: wer hat sie geworben? (Agentur ordnet sie dort derselben Domina zu)
   let geworben_von: string | undefined;
   const { data: ref } = await d.s.from("dom_referrals").select("referrer_id").eq("referred_id", d.user.id).maybeSingle();
   if (ref?.referrer_id) {

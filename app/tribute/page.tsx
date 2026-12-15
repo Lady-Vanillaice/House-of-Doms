@@ -28,7 +28,7 @@ export default function TributePage(){
   const update=(id:number,status:TributeStatus)=>setTributes(v=>v.map(t=>t.id===id?{...t,status}:t));
 
   return <main className="tributePage">
-    <header className="tributeHero"><div><Link href="/">← Zurück ins House</Link><span className="eyebrow">FREIWILLIGE FINANZIELLE DYNAMIK</span><h1>Tribute</h1><p>Ein eigener Bereich für einvernehmliche Finanzdominanz. Jede Zahlung bleibt freiwillig, innerhalb eines selbst gesetzten Budgets und kann vor der Zahlung abgelehnt werden.</p></div><div className="roleSwitch"><button className={role==="dom"?"active":""} onClick={()=>setRole("dom")}>Dom / Domina</button><button className={role==="sub"?"active":""} onClick={()=>setRole("sub")}>Zahlsklave / Sub</button></div></header>
+    <header className="tributeHero"><div><Link href="/">← Zurück ins House</Link><span className="eyebrow">FREIWILLIGE FINANZIELLE DYNAMIK</span><h1>Tribute</h1><p>Ein eigener Bereich für einvernehmliche Finanzdominanz. Jede Zahlung bleibt freiwillig, innerhalb eines selbst gesetzten Budgets und kann vor der Zahlung abgelehnt werden.</p></div><div className="roleSwitch"><button className={role==="dom"?"active":""} onClick={()=>setRole("dom")}>Member of the House</button><button className={role==="sub"?"active":""} onClick={()=>setRole("sub")}>Zahlsklave / Sub</button></div></header>
 
     <section className="safetyStrip"><strong>Schutzregeln</strong><span>Kein Kredit · keine Schulden · kein Druck · keine Strafen bei Ablehnung · jederzeit pausierbar</span></section>
 

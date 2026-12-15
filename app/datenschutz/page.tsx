@@ -102,8 +102,8 @@ export default function DatenschutzPage() {
         Weiterverarbeitung (z. B. ihre Kundenkartei) ist sie selbst datenschutzrechtlich verantwortlich.
       </p>
       <p>
-        Homepage-Chat: Schreibst du einer Domina über den Chat auf ihrer Homepage, speichern wir deinen Namen,
-        freiwillig deine E-Mail-Adresse und die Nachrichten. Sie sieht nur die Domina. Mit E-Mail-Adresse bekommst du
+        Homepage-Chat: Schreibst du einem Member of the House über den Chat auf seiner Homepage, speichern wir deinen Namen,
+        freiwillig deine E-Mail-Adresse und die Nachrichten. Sie sieht nur das Member of the House. Mit E-Mail-Adresse bekommst du
         einen Hinweis, wenn sie antwortet. Der Chat-Code wird in deinem Browser gespeichert, damit du zurückkommen kannst.
         Chats werden 3 Monate nach der letzten Nachricht automatisch gelöscht.
       </p>

@@ -157,7 +157,7 @@ function BookingsAdmin() {
     <main className="calendarPage" style={{ minHeight: "100vh", background: "#09080c", color: "#f7f2f8", padding: "110px 16px 40px", fontFamily: "Arial,Helvetica,sans-serif" }}>
       <header style={{ maxWidth: 1440, margin: "0 auto 20px" }}>
         <Link href="/kalender" style={{ color: "#d6b56a", textDecoration: "none" }}>← Kalender</Link>
-        <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · BUCHUNGEN</span>
+        <span className="bk-eyebrow" style={{ marginTop: 18 }}>MEMBER OF THE HOUSE · BUCHUNGEN</span>
         <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Buchungen verwalten</h1>
         <p style={{ color: "#aaa1ae", margin: 0 }}>
           Anfragen bestätigen, reservieren oder ablehnen, Anzahlung und Restzahlung eintragen. <Link href="/kalender/terminplan" style={{ color: "#d6b56a" }}>Terminplan</Link> · <Link href="/kalender/kunden" style={{ color: "#d6b56a" }}>Kunden</Link> · <Link href="/kalender/einstellungen" style={{ color: "#d6b56a" }}>Preise &amp; Einstellungen</Link>

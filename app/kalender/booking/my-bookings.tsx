@@ -110,7 +110,7 @@ export default function MyBookings() {
                 <div><span>Anzahlung offen</span><b>{eur(b.deposit_cents)}</b></div>
                 {online && <button type="button" className="bk-pay-online" onClick={() => void payDeposit(b.id)}>Jetzt online bezahlen (Karte)</button>}
                 {payMsg[b.id] && <p>{payMsg[b.id]}</p>}
-                {b.deposit_instructions ? <p>{online ? "Oder: " : ""}{b.deposit_instructions}</p> : !online && <p>Die Domina schickt dir die Zahlungsdetails.</p>}
+                {b.deposit_instructions ? <p>{online ? "Oder: " : ""}{b.deposit_instructions}</p> : !online && <p>Das Member of the House schickt dir die Zahlungsdetails.</p>}
               </div>
             )}
             {b.deposit_status === "paid" && <p className="bk-note">Anzahlung von {eur(b.deposit_cents)} erhalten. Restzahlung vor Ort: {eur(Math.max(0, (b.price_cents || 0) - b.deposit_cents - b.rest_paid_cents))}</p>}

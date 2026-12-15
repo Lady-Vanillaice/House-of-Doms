@@ -36,7 +36,7 @@ export function manualProvider(instructions: string): PaymentProvider {
     id: "manual",
     label: "Manuell (PayPal / Überweisung)",
     async createDepositCheckout() {
-      return { kind: "instructions", text: instructions.trim() || "Die Domina schickt dir die Zahlungsdetails." };
+      return { kind: "instructions", text: instructions.trim() || "Das Member of the House schickt dir die Zahlungsdetails." };
     },
   };
 }

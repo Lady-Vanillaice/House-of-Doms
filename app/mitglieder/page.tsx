@@ -16,7 +16,7 @@ export default function MembersPage(){
  useEffect(()=>{let alive=true;(async()=>{const s=createClient();const {data:auth}=await s.auth.getUser();if(!auth.user){location.href="/anmelden";return}const {data,error}=await s.rpc("get_house_member_dossiers");if(!alive)return;if(error)setError(error.message);else setRows((data||[]) as Member[]);setLoading(false)})();return()=>{alive=false}},[]);
  const filtered=useMemo(()=>rows.filter(x=>x.display_name?.toLowerCase().includes(q.toLowerCase())),[rows,q]);
  return <main className="membersPage">
-   <header className="membersHero"><div><Link href="/house">← House-Zentrale</Link><span>DOM / DOMINA · PRIVATE AKTEN</span><h1>Sub-Akten</h1><p>Alle aktiven House-Mitglieder mit Aufgaben, Sessions, Check-ins und privatem Verlauf an einem Ort.</p></div><div className="membersSeal">◎</div></header>
+   <header className="membersHero"><div><Link href="/house">← House-Zentrale</Link><span>MEMBER OF THE HOUSE · PRIVATE AKTEN</span><h1>Sub-Akten</h1><p>Alle aktiven House-Mitglieder mit Aufgaben, Sessions, Check-ins und privatem Verlauf an einem Ort.</p></div><div className="membersSeal">◎</div></header>
    <section className="memberToolbar"><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Mitglied suchen …"/><Link href="/bewerbungen">+ Neue Verbindung</Link></section>
    {error&&<p className="membersError">Supabase: {error}</p>}
    {loading?<section className="membersEmpty">Sub-Akten werden geladen …</section>:filtered.length===0?<section className="membersEmpty">Noch keine aktiven House-Mitglieder.</section>:<section className="memberGrid">{filtered.map(m=><Link href={`/sub-akte/${m.user_id}`} className="memberCard" key={m.user_id}>

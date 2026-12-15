@@ -165,7 +165,7 @@ export function normalizePrices(value: unknown): PriceEntry[] {
     .sort((a, b) => a.minutes - b.minutes);
 }
 
-/** Single: Festpreis für die Dauer, sonst anteiliger Stundenpreis. Duo: je angefangener Stunde und pro Domina. */
+/** Single: Festpreis für die Dauer, sonst anteiliger Stundenpreis. Duo: je angefangener Stunde und pro Person. */
 export function sessionPriceCents(profile: Pick<BookingProfile, "session_prices" | "hourly_price_cents" | "duo_hourly_price_cents">, minutes: number, type: SessionType) {
   if (!minutes || minutes <= 0) return 0;
   if (type === "duo") return Math.ceil(minutes / 60) * profile.duo_hourly_price_cents * 2;
