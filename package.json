@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run check:flow && next build",
+    "build": "npm run check:flow && next build && npm run migrate",
+    "migrate": "node scripts/migrate.mjs",
     "start": "next start",
     "lint": "next lint",
     "check:flow": "node scripts/check-core-flow.mjs"
@@ -22,6 +23,7 @@
     "@types/react": "19.0.10",
     "@types/react-dom": "19.0.4",
     "@types/web-push": "3.6.4",
+    "pg": "8.23.1",
     "typescript": "5.8.2"
   }
 }
