@@ -34,8 +34,9 @@ export default function ExperienceLayer() {
       const isRoot = window.location.pathname === "/";
       const landing = Boolean(document.querySelector(".landing"));
       const onboarding = Boolean(document.querySelector(".onboarding"));
+      const publicSite = Boolean(document.querySelector(".publicDomina"));
       setShowEntrance(isRoot && landing);
-      setInside(!landing && !onboarding && !isRoot);
+      setInside(!landing && !onboarding && !isRoot && !publicSite);
     };
     sync();
     const observer = new MutationObserver(sync);

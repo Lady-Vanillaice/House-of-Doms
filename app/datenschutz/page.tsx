@@ -101,6 +101,17 @@ export default function DatenschutzPage() {
         buchst oder etwas kaufst, sieht diese Person die Angaben, die für die Anfrage nötig sind. Für die eigene
         Weiterverarbeitung (z. B. ihre Kundenkartei) ist sie selbst datenschutzrechtlich verantwortlich.
       </p>
+      <p>
+        Homepage-Chat: Schreibst du einer Domina über den Chat auf ihrer Homepage, speichern wir deinen Namen,
+        freiwillig deine E-Mail-Adresse und die Nachrichten. Sie sieht nur die Domina. Mit E-Mail-Adresse bekommst du
+        einen Hinweis, wenn sie antwortet. Der Chat-Code wird in deinem Browser gespeichert, damit du zurückkommen kannst.
+        Chats werden 3 Monate nach der letzten Nachricht automatisch gelöscht.
+      </p>
+      <p>
+        Push-Nachrichten: Wenn du sie einschaltest, speichern wir die Push-Adresse deines Geräts, um dir Mitteilungen
+        zu schicken. Die Zustellung läuft über den Push-Dienst deines Browsers bzw. Handys (z. B. Apple, Google, Mozilla).
+        Du kannst Push jederzeit in den Einstellungen ausschalten; die Geräteadresse wird dann gelöscht.
+      </p>
 
       <h2>6. Speicherung im Browser</h2>
       <p>
