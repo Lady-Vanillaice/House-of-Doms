@@ -1,0 +1,30 @@
+.paShops .paMsg{padding:12px 16px;border:1px solid #3b3022;border-radius:10px;background:#0f0d0a;margin:16px 0}
+.paShops button{cursor:pointer}
+.paPrimary{background:#8b1421!important;color:#fff!important;border:0!important;padding:12px 18px!important;border-radius:10px!important;font-weight:800}
+.paForm{margin:20px 0;padding:22px;border:1px solid #3b3022;border-radius:14px;background:#0f0d0a;display:grid;gap:14px}
+.paForm h2{margin:0}
+.paForm label{display:grid;gap:6px;font-size:.88rem;color:#cbbba8}
+.paForm input,.paForm textarea,.paForm select{background:#060504;color:#f2e8da;border:1px solid #3b3022;border-radius:8px;padding:10px;font:inherit}
+.paForm fieldset{border:1px solid #2a2219;border-radius:12px;padding:14px;display:grid;gap:12px}
+.paForm legend{color:#d2a255;font-weight:800;font-size:.8rem;letter-spacing:.08em;padding:0 6px}
+.paCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.paCheck{display:flex!important;align-items:center;gap:8px}
+.paImgs{display:flex;flex-wrap:wrap;gap:10px}
+.paImgs figure{margin:0;width:110px}
+.paImgs figure img{width:110px;height:138px;object-fit:cover;border-radius:8px;display:block}
+.paImgs figure div{display:flex;justify-content:space-between;margin-top:4px}
+.paImgs figure button{background:#1a1410;color:#f2e8da;border:1px solid #3b3022;border-radius:6px;padding:3px 9px}
+.paUpload{width:110px;height:138px;border:1px dashed #d2a255!important;border-radius:8px;display:grid!important;place-items:center;text-align:center;color:#d2a255!important;cursor:pointer}
+.paBtns{display:flex;gap:8px;flex-wrap:wrap}
+.paBtns button{background:#1a1410;color:#f2e8da;border:1px solid #3b3022;border-radius:8px;padding:9px 12px}
+.paDanger{border-color:#8b1421!important;color:#ff9aa5!important}
+.paList{display:grid;gap:12px;margin-top:20px}
+.paList article{display:grid;grid-template-columns:90px 1fr;gap:16px;padding:16px;border:1px solid #3b3022;border-radius:12px;background:#0f0d0a}
+.paList img,.paNoImg{width:90px;height:112px;object-fit:cover;border-radius:8px}
+.paNoImg{display:grid;place-items:center;background:#2a0d12;color:#d2a255;font-size:2rem}
+.paInfo h3{margin:0 0 6px}.paInfo em{color:#a99c92;font-size:.85rem}
+.paInfo p{margin:0 0 6px;color:#aa9c92}.paInfo b{color:#e7bd70}
+.paBadge{margin-top:28px;padding:20px;border:1px solid #3b3022;border-radius:12px}
+.paBadge p{color:#aa9c92;line-height:1.6}
+@media(max-width:640px){.paCols{grid-template-columns:1fr}.paList article{grid-template-columns:70px 1fr}.paList img,.paNoImg{width:70px;height:88px}}
+.paShops a,.platformAdmin header a{color:#dfb56b}
