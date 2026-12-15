@@ -28,7 +28,7 @@ async function dom() {
 async function agentur(method: "GET" | "POST" | "DELETE", body?: unknown, query?: string) {
   const secret = process.env.HOD_AGENTUR_SECRET;
   if (!secret) throw new Error("Die Verbindung zur Agentur ist noch nicht eingerichtet.");
-  const r = await fetch(`${AGENTUR}/api/hod/konto${query ? `?${query}` : ""}`, {
+  const r = await fetch(`${AGENTUR}/api/hod/konto/${query ? `?${query}` : ""}`, {
     method, cache: "no-store",
     headers: { authorization: `Bearer ${secret}`, "content-type": "application/json" },
     body: body ? JSON.stringify(body) : undefined,
