@@ -18,7 +18,7 @@
       ]
     },
     {
-      "source": "/(plattform-admin|kalender|kassenbuch|auszahlungen|zahlung|dashboard|telefon|guthaben|anruf)(.*)",
+      "source": "/(plattform-admin|kalender|kassenbuch|auszahlungen|zahlung|dashboard|telefon|guthaben|anruf|chat)(.*)",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]

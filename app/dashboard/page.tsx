@@ -18,7 +18,8 @@ const cards=[
   ["Timeline","Alle House-Aktivitäten chronologisch", "/timeline","⌁"],
   ["Keuschhaltung","Status, Check-ins und Vereinbarungen", "/keuschhaltung","◇"],
   ["Kassenbuch","Einnahmen, Ausgaben und Monatsübersicht", "/kassenbuch","€"],
-  ["Hotline","Telefon & Video: erreichbar sein, Anrufe annehmen, Verdienst", "/telefon","☏"]
+  ["Hotline","Telefon & Video: erreichbar sein, Anrufe annehmen, Verdienst", "/telefon","☏"],
+  ["Homepage-Chat","Besucher deiner Homepage schreiben dir, du antwortest hier", "/chat","✉"]
 ] as const;
 const activity=["Neue Nachrichten prüfen","Heutige Studio-Zeiten ansehen","Offene Aufgaben kontrollieren","House Timeline ansehen"];
 
