@@ -64,7 +64,7 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
         const row = (rows || [])[0] as BookingProfile | undefined;
         loaded[id] = row
           ? { ...row, session_prices: normalizePrices(row.session_prices) }
-          : { ...DEFAULT_PROFILE, creator_id: id, display_name: list.find((w) => w.creator_id === id)?.creator_name || "Domina" };
+          : { ...DEFAULT_PROFILE, creator_id: id, display_name: list.find((w) => w.creator_id === id)?.creator_name || "Member of the House" };
       }),
     );
     setProfiles(loaded);
@@ -210,8 +210,8 @@ export default function BookingCalendar({ creatorId, loginNext }: { creatorId?: 
             ))}
             {dayAway.length > 0 && (
               <div className="bk-vacation">
-                <strong>Urlaub{!creatorId ? ` · ${dayAway.map((id) => profiles[id]?.display_name || "Domina").join(", ")}` : ""}</strong>
-                <p>{dayVacation ? "An diesem Tag sind keine Sessions möglich." : "Bei den anderen Dominas kannst du trotzdem buchen."}</p>
+                <strong>Urlaub{!creatorId ? ` · ${dayAway.map((id) => profiles[id]?.display_name || "Member of the House").join(", ")}` : ""}</strong>
+                <p>{dayVacation ? "An diesem Tag sind keine Sessions möglich." : "Bei den anderen Members of the House kannst du trotzdem buchen."}</p>
               </div>
             )}
             {dayCams.length > 0 && (

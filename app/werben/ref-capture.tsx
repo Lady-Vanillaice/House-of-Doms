@@ -4,7 +4,7 @@ import { createClient } from "../../lib/supabase/client";
 
 const KEY = "hod-ref";
 
-/** „Dominas werben Dominas“: merkt sich ?ref=CODE und ordnet das Konto nach der Anmeldung zu. */
+/** „Members werben Members“: merkt sich ?ref=CODE und ordnet das Konto nach der Anmeldung zu. */
 export default function RefCapture() {
   useEffect(() => {
     try {

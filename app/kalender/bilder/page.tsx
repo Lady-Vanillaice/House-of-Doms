@@ -12,7 +12,7 @@ type Mode = "all" | "month" | "day";
 
 export default function ImagesPage() {
   const [uid, setUid] = useState("");
-  const [name, setName] = useState("Domina");
+  const [name, setName] = useState("Member of the House");
   const [footer, setFooter] = useState("Buchung über House of Doms");
   const [windows, setWindows] = useState<ImageWindow[]>([]);
   const [vacations, setVacations] = useState<{ starts_on: string; ends_on: string }[]>([]);
@@ -82,7 +82,7 @@ export default function ImagesPage() {
         title: "Meine Preise",
         rows: [
           ...profile.session_prices.map((p) => ({ label: durationLabel(p.minutes), value: eur(p.price_cents) })),
-          { label: "Duo-Session", value: eur(profile.duo_hourly_price_cents), note: "je angefangener Stunde & Domina" },
+          { label: "Duo-Session", value: eur(profile.duo_hourly_price_cents), note: "je angefangener Stunde & Person" },
           ...(profile.rest_time_enabled ? [{ label: "Liegezeit", value: `ab ${eur(profile.rest_time_unsupervised_cents)}`, note: "pro Stunde" }] : []),
         ],
         note: "Anfragen über meinen Kalender",
@@ -103,7 +103,7 @@ export default function ImagesPage() {
     if (cams.length)
       out.push({ key: "cam", eyebrow: "Online", title: "Cam-Sessions", rows: cams.slice(0, 7).map((c) => ({ label: new Date(`${c.cam_date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }), value: `${c.starts_at.slice(0, 5)}–${c.ends_at.slice(0, 5)}`, note: c.note ?? undefined })) });
     if (windows.some((w) => w.session_mode !== "single"))
-      out.push({ key: "duo", eyebrow: "Zu zweit", title: "Duo-Sessions", intro: "Zwei Dominas, doppelte Aufmerksamkeit.", rows: windows.filter((w) => w.session_mode !== "single").slice(0, 6).map((w) => ({ label: new Date(`${w.event_date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }), value: `${w.starts_at.slice(0, 5)}–${w.ends_at.slice(0, 5)}`, note: showDuo && w.duo_partner ? `mit ${w.duo_partner}` : undefined })) });
+      out.push({ key: "duo", eyebrow: "Zu zweit", title: "Duo-Sessions", intro: "Zwei Members of the House, doppelte Aufmerksamkeit.", rows: windows.filter((w) => w.session_mode !== "single").slice(0, 6).map((w) => ({ label: new Date(`${w.event_date}T12:00:00`).toLocaleDateString("de-DE", { weekday: "short", day: "2-digit", month: "2-digit" }), value: `${w.starts_at.slice(0, 5)}–${w.ends_at.slice(0, 5)}`, note: showDuo && w.duo_partner ? `mit ${w.duo_partner}` : undefined })) });
     if (extras?.prep_enabled)
       out.push({ key: "vorbereitung", eyebrow: "Zusatz-Paket", title: "Vorbereitung", intro: "Bis zu deiner Session bekommst du Bilder und Sprachnachrichten zur Einstimmung.", rows: PREP_PACKAGES.filter((p) => Number(extras.prep_prices[p.key] ?? 0) > 0).map((p) => ({ label: p.key, value: `${eur(Number(extras.prep_prices[p.key]))}/Woche`, note: prepMessagesLabel(p.perWeek) })) });
     if (extras?.longterm_enabled)
@@ -134,7 +134,7 @@ export default function ImagesPage() {
       <div className="bk-admin" style={{ maxWidth: 900, margin: "0 auto", display: "flex", flexDirection: "column", gap: 14 }}>
         <header>
           <Link href="/kalender" style={{ color: "#d6b56a", textDecoration: "none" }}>← Kalender</Link>
-          <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · BILDER ZUM TEILEN</span>
+          <span className="bk-eyebrow" style={{ marginTop: 18 }}>MEMBER OF THE HOUSE · BILDER ZUM TEILEN</span>
           <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Kalender- &amp; Statusbilder</h1>
           <p style={{ color: "#aaa1ae", margin: 0 }}>Bilder für WhatsApp-Status, Instagram oder Telegram, direkt aus deinem Kalender und deinen Preisen. Auf dem Handy öffnet sich gleich „Teilen“.</p>
         </header>

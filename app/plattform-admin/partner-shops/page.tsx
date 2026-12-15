@@ -14,7 +14,7 @@ const toSlug=(x:string)=>x.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g,""
 const orNull=(x:string|null)=>{const t=String(x||"").trim();return t?t:null};
 
 function badgeHtml(s:Shop){return `<a href="${SITE}/?ref=${s.slug}" target="_blank" rel="noopener"><img src="${SITE}/partner-badge.svg" alt="Offizieller Partner von House of Doms" width="320" height="96"></a>`}
-function instaText(s:Shop){return `Wir sind jetzt offizieller Partner von House of Doms 🖤 Die Plattform für Dominas, Studios und Langzeiterziehung. Schaut vorbei: www.house-of-doms.com${s.discount_code?` – und mit dem Code ${s.discount_code} spart ihr bei uns.`:""} #fetisch #domina #houseofdoms`}
+function instaText(s:Shop){return `Wir sind jetzt offizieller Partner von House of Doms 🖤 Die Plattform für Members of the House, Studios und Langzeiterziehung. Schaut vorbei: www.house-of-doms.com${s.discount_code?` – und mit dem Code ${s.discount_code} spart ihr bei uns.`:""} #fetisch #domina #houseofdoms`}
 
 export default function PartnerShopsAdmin(){
   const[rows,setRows]=useState<Shop[]>([]),[edit,setEdit]=useState<Shop|null>(null),[msg,setMsg]=useState(""),[gate,setGate]=useState(""),[busy,setBusy]=useState(false),[copied,setCopied]=useState("");

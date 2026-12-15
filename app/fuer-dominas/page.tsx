@@ -6,7 +6,7 @@ import "../role-info.css";
 
 type Lang="de"|"en";
 const de={
-  kicker:"FÜR DOMINAS",
+  kicker:"FÜR MEMBERS OF THE HOUSE",
   title:"Dein House. Deine Regeln. Deine Verwaltung.",
   lead:"House of Doms ist nicht nur ein Profilverzeichnis, sondern deine zentrale Plattform für Sichtbarkeit, Buchungen, Mitglieder, Kommunikation, Inhalte und Verwaltung. Du entscheidest selbst, wie öffentlich du auftreten möchtest und welche Bereiche nur für angenommene Subs sichtbar sind.",
   introTitle:"Was House of Doms für dich übernimmt",
@@ -42,6 +42,6 @@ export default function Page(){
     <section className="roleInfoFlow"><span>{lang==="de"?"SO LÄUFT ES AB":"HOW IT WORKS"}</span><h2>{lang==="de"?"Von deinem Profil bis zur laufenden House-Verwaltung":"From profile to everyday House management"}</h2><div>{t.flow.map(([a,b])=><article key={a}><b>{a}</b><p>{b}</p></article>)}</div></section>
     <section className="roleInfoText roleInfoTextAccent"><span>{lang==="de"?"SICHTBARKEIT & PRIVATSPHÄRE":"VISIBILITY & PRIVACY"}</span><h2>{t.privacyTitle}</h2>{t.privacy.map(p=><p key={p}>{p}</p>)}</section>
     <section className="roleInfoFees"><div><span>{lang==="de"?"ZAHLUNGEN & ABGABEN":"PAYMENTS & FEES"}</span><h2>{lang==="de"?"Transparent geregelt":"Clear and transparent"}</h2><p>{t.fees}</p></div><Link href="/gebuehrenmodell">{lang==="de"?"Gebührenmodell ansehen →":"View fee model →"}</Link></section>
-    <section className="roleInfoCta"><p>{lang==="de"?"Du kannst dein House Schritt für Schritt aufbauen und zunächst mit den Bereichen starten, die du wirklich brauchst.":"Build your House step by step and start with the areas you actually need."}</p><Link href="/anmelden?rolle=domina">{lang==="de"?"ALS DOMINA STARTEN":"START AS DOMME"}</Link></section>
+    <section className="roleInfoCta"><p>{lang==="de"?"Du kannst dein House Schritt für Schritt aufbauen und zunächst mit den Bereichen starten, die du wirklich brauchst.":"Build your House step by step and start with the areas you actually need."}</p><Link href="/anmelden?rolle=domina">{lang==="de"?"ALS MEMBER OF THE HOUSE STARTEN":"START AS DOMME"}</Link></section>
   </main>
 }

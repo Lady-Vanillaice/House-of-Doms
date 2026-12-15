@@ -31,7 +31,7 @@ export default function JournalPage(){
   const review=(id:number,status:"approved"|"changes")=>setEntries(v=>v.map(e=>e.id===id?{...e,status,feedback:status==="approved"?"Nachweis bestätigt.":"Bitte ergänzen und erneut einreichen."}:e));
 
   return <main className="journalPage">
-    <header><div><Link href="/">← Zurück ins House</Link><span>HOUSE OF DOMS</span><h1>Journal & Aufgabennachweise</h1><p>Einträge werden immer einer Aufgabe zugeordnet. Der Dom legt fest, ob Text, Bild, Video oder eine Kombination erforderlich ist.</p></div><div className="roleSwitch"><button className={role==="dom"?"active":""} onClick={()=>setRole("dom")}>Dom / Domina</button><button className={role==="sub"?"active":""} onClick={()=>setRole("sub")}>Sub / Sklave</button></div></header>
+    <header><div><Link href="/">← Zurück ins House</Link><span>HOUSE OF DOMS</span><h1>Journal & Aufgabennachweise</h1><p>Einträge werden immer einer Aufgabe zugeordnet. Der Dom legt fest, ob Text, Bild, Video oder eine Kombination erforderlich ist.</p></div><div className="roleSwitch"><button className={role==="dom"?"active":""} onClick={()=>setRole("dom")}>Member of the House</button><button className={role==="sub"?"active":""} onClick={()=>setRole("sub")}>Sub / Sklave</button></div></header>
 
     <section className="notice"><strong>Klare Rollen</strong><span>Nur Doms erstellen Aufgaben und Nachweisanforderungen. Subs/Sklaven reichen den verlangten Nachweis ein. Private Journal-Einträge bleiben freiwillig.</span></section>
 
@@ -48,7 +48,7 @@ export default function JournalPage(){
       </form>
       <div className="panel"><span className="eyebrow">MEINE EINREICHUNGEN</span><h2>Status</h2>{entries.map(e=><article className="entry" key={e.id}><div><strong>{e.task}</strong><span>{e.status==="submitted"?"Zur Prüfung":e.status==="approved"?"Bestätigt":e.status==="changes"?"Ergänzung nötig":"Entwurf"}</span></div><p>{e.text||"Kein Text verlangt"}</p>{e.files.map(f=><small key={f}>{f.split(":")[1]}</small>)}{e.feedback&&<em>{e.feedback}</em>}</article>)}</div>
     </section> : <section className="panel reviewPanel">
-      <span className="eyebrow">DOM / DOMINA</span><h2>Eingereichte Nachweise prüfen</h2>
+      <span className="eyebrow">MEMBER OF THE HOUSE</span><h2>Eingereichte Nachweise prüfen</h2>
       {submitted.length===0?<p>Keine offenen Nachweise.</p>:submitted.map(e=><article className="review" key={e.id}><div><strong>{e.author} · {e.task}</strong><span>{e.proof.map(p=>p==="text"?"Text":p==="image"?"Bild":"Video").join(" + ")}</span></div><p>{e.text||"Kein Text verlangt"}</p>{e.files.map(f=><button key={f}>{f.split(":")[1]} ansehen</button>)}<div className="actions"><button onClick={()=>review(e.id,"changes")}>Ergänzung anfordern</button><button className="primary" onClick={()=>review(e.id,"approved")}>Bestätigen</button></div></article>)}
     </section>}
   </main>

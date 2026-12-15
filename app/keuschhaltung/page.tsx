@@ -54,7 +54,7 @@ export default function ChastityPage(){
  async function end(id:string){setSaving(true);setMessage("");const supabase=createClient();const {error}=await supabase.rpc("end_chastity_record",{p_record_id:id,p_reason:"Einvernehmlich beendet"});setSaving(false);if(error){setMessage(`Supabase: ${error.message}`);return;}setMessage("Keuschhaltungs-Zeitraum beendet.");await load();}
 
  return <main className="chastityPage">
-  <header><div><Link href="/">← Zurück ins House</Link><span className="eyebrow">PRIVATE DYNAMIK</span><h1>Keuschhaltung</h1><p>Ausführliche, einvernehmliche Dokumentation von Käfig, Zeitraum, Regeln, Check-ins, Hygiene-/Pausenvereinbarungen und Status.</p></div><div className="chastityBadge">{isDom?"Dom / Domina":"Sub / Sklave"}</div></header>
+  <header><div><Link href="/">← Zurück ins House</Link><span className="eyebrow">PRIVATE DYNAMIK</span><h1>Keuschhaltung</h1><p>Ausführliche, einvernehmliche Dokumentation von Käfig, Zeitraum, Regeln, Check-ins, Hygiene-/Pausenvereinbarungen und Status.</p></div><div className="chastityBadge">{isDom?"Member of the House":"Sub / Sklave"}</div></header>
   {message&&<div className="chastityMessage">{message}</div>}
   <section className="stats"><article><span>Aktiv</span><strong>{activeCount}</strong></article><article><span>Gesamt</span><strong>{records.length}</strong></article><article><span>Sicherheitsregel</span><strong className="smallStat">Jederzeit beendbar</strong></article></section>
   {loading?<section className="chastityPanel">Wird geladen …</section>:<div className="chastityGrid">

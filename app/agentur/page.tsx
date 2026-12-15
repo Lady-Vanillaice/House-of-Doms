@@ -89,7 +89,7 @@ export default function AgenturPage() {
   }
 
   if (state === "loading") return <main className="poPage"><p>Wird geladen …</p></main>;
-  if (state === "denied") return <main className="poPage"><p>Dieser Bereich ist nur für Dominas.</p></main>;
+  if (state === "denied") return <main className="poPage"><p>Dieser Bereich ist nur für Members of the House.</p></main>;
 
   return (
     <main className="poPage">

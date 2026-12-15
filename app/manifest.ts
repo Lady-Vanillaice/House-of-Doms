@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "House of Doms",
     short_name: "House",
-    description: "Private House OS für Dom/Domina und Sub/Sklave",
+    description: "Private House OS für Member of the House und Sub/Sklave",
     start_url: "/",
     display: "standalone",
     background_color: "#050403",

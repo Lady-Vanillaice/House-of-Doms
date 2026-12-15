@@ -131,7 +131,7 @@ export default function BookingSettingsPage() {
     <main style={{ minHeight: "100vh", background: "#09080c", color: "#f7f2f8", padding: "110px 16px 40px", fontFamily: "Arial,Helvetica,sans-serif" }}>
       <header style={{ maxWidth: 1100, margin: "0 auto 20px" }}>
         <Link href="/kalender" style={{ color: "#d6b56a", textDecoration: "none" }}>← Kalender</Link>
-        <span className="bk-eyebrow" style={{ marginTop: 18 }}>DOMINA · BUCHUNG</span>
+        <span className="bk-eyebrow" style={{ marginTop: 18 }}>MEMBER OF THE HOUSE · BUCHUNG</span>
         <h1 style={{ font: "42px Georgia,serif", margin: "8px 0" }}>Preise &amp; Buchungseinstellungen</h1>
         <p style={{ color: "#aaa1ae", margin: 0 }}>
           Diese Angaben gelten nur für deine Termine. <Link href="/kalender/buchungen" style={{ color: "#d6b56a" }}>Zu den Buchungen</Link>
@@ -158,7 +158,7 @@ export default function BookingSettingsPage() {
               </div>
               <div className="bk-grid" style={{ marginTop: 12 }}>
                 <label>Stundenpreis für andere Dauern (€)<input inputMode="decimal" value={hourly} onChange={(e) => setHourly(e.target.value)} /></label>
-                <label>Duo: € je angefangener Stunde &amp; Domina<input inputMode="decimal" value={duoHourly} onChange={(e) => setDuoHourly(e.target.value)} /></label>
+                <label>Duo: € je angefangener Stunde &amp; Person<input inputMode="decimal" value={duoHourly} onChange={(e) => setDuoHourly(e.target.value)} /></label>
               </div>
             </section>
 

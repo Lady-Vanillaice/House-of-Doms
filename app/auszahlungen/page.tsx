@@ -120,7 +120,7 @@ export default function PayoutsPage() {
   const set = <K extends keyof Settings>(k: K, v: Settings[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   if (state === "loading") return <main className="poPage"><p>Auszahlungen werden geladen …</p></main>;
-  if (state === "denied") return <main className="poPage"><p>Dieser Bereich ist nur für Dominas.</p></main>;
+  if (state === "denied") return <main className="poPage"><p>Dieser Bereich ist nur für Members of the House.</p></main>;
 
   const next = nextPayoutDate(form.schedule);
   return (
