@@ -5,6 +5,7 @@ export default function LegalFooter() {
   return (
     <footer className="legalFooter" aria-label="Rechtliches">
       <span>© House of Doms · 18+</span>
+      <Link href="/frage">Frage an uns</Link>
       <Link href="/partner-shops">Partner-Shops</Link>
       <Link href="/impressum">Impressum</Link>
       <Link href="/datenschutz">Datenschutz</Link>

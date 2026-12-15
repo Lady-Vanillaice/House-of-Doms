@@ -1,0 +1,27 @@
+.fgPage{min-height:100vh;background:#080706;color:#f4eee5;padding:48px max(20px,calc((100vw - 760px)/2)) 80px}
+.fgPage header span{display:block;color:#cda45c;letter-spacing:.2em;font-size:12px;margin-top:24px}
+.fgPage h1{font:700 clamp(36px,6vw,58px)/1.05 Georgia,serif;margin:12px 0}
+.fgPage header p{color:#b8aea1;font-size:17px;line-height:1.6}
+.fgChat{border:1px solid #3b3022;background:#0d0b09;margin-top:24px;display:grid}
+.fgList{display:grid;gap:12px;padding:20px;max-height:60vh;overflow:auto}
+.fgMsg{max-width:85%;padding:12px 14px;line-height:1.55;white-space:pre-wrap}
+.fgMsg small{display:block;font-size:11px;color:#a99b89;margin-top:6px}
+.fgMsg.team,.fgMsg.begruessung{background:#1a1410;border:1px solid #3b3022;justify-self:start}
+.fgMsg.begruessung{border-color:#cda45c55}
+.fgMsg.gast{background:#5e0f18;justify-self:end}
+.fgMsg b{display:block;color:#cda45c;font-size:12px;letter-spacing:.06em;margin-bottom:4px}
+.fgForm{display:grid;gap:10px;padding:16px 20px;border-top:1px solid #3b3022}
+.fgForm input,.fgForm textarea{background:#060504;color:#f2e8da;border:1px solid #3b3022;padding:10px;font:inherit;width:100%;box-sizing:border-box}
+.fgCols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgForm button{background:#8b1421;color:#fff;border:0;padding:12px 18px;font-weight:800;cursor:pointer;font:inherit;font-weight:800}
+.fgErr{color:#ff9aa5;margin:0}
+.fgHint{color:#a99b89;font-size:13px;margin:0}
+.fgHp{position:absolute;left:-9999px}
+@media(max-width:600px){.fgCols{grid-template-columns:1fr}}
+.fgAdmin{display:grid;grid-template-columns:320px 1fr;gap:16px;margin-top:20px}
+.fgAdmin aside{display:grid;gap:8px;align-content:start}
+.fgAdmin aside button{text-align:left;background:#0d0b09;border:1px solid #3b3022;color:#eee4d7;padding:12px;cursor:pointer;font:inherit;display:grid;gap:4px}
+.fgAdmin aside button.on{border-color:#cda45c}
+.fgAdmin aside small{color:#a99b89}
+.fgAdmin aside em{font-style:normal;background:#8b1421;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;justify-self:start}
+@media(max-width:800px){.fgAdmin{grid-template-columns:1fr}}
