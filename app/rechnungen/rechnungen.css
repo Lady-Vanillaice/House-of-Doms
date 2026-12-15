@@ -1,0 +1,26 @@
+.rgPage{min-height:100vh;background:#080706;color:#f4eee5;padding:48px max(20px,calc((100vw - 980px)/2)) 80px}
+.rgPage header>a{color:#cda45c;text-decoration:none}
+.rgPage header span{display:block;margin-top:42px;color:#cda45c;letter-spacing:.2em;font-size:12px}
+.rgPage h1{font:700 clamp(38px,6vw,64px)/1 Georgia,serif;margin:12px 0}
+.rgPage header p{color:#b8aea1;font-size:18px;line-height:1.6}
+.rgPage h2{font:700 24px Georgia,serif;margin:0 0 14px}
+.rgBox{border:1px solid #3b3022;background:#0d0b09;padding:22px;margin-top:22px;display:grid;gap:12px}
+.rgBox label{display:grid;gap:6px;font-size:.88rem;color:#cbbba8}
+.rgBox input,.rgBox textarea,.rgBox select{background:#060504;color:#f2e8da;border:1px solid #3b3022;padding:10px;font:inherit;width:100%;box-sizing:border-box}
+.rgCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rgPos{display:grid;grid-template-columns:1fr 80px 120px 40px;gap:8px;align-items:end}
+.rgPos button,.rgBtns button,.rgBtns a{background:#1a1410;color:#f2e8da;border:1px solid #3b3022;padding:9px 12px;cursor:pointer;font:inherit;text-decoration:none;font-size:.9rem}
+.rgPrimary{background:#8b1421!important;border-color:#8b1421!important;color:#fff!important;font-weight:800}
+.rgBtns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rgSum{display:flex;justify-content:space-between;font-size:20px;font-weight:800;border-top:1px solid #3b3022;padding-top:12px}
+.rgMsg{border:1px solid #704f2a;padding:12px;margin-top:18px}
+.rgList{display:grid;gap:10px;margin-top:22px}
+.rgList article{border:1px solid #3b3022;background:#0d0b09;padding:16px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+.rgList b{font-size:18px}.rgList small{color:#a99b89}
+.rgStatus{font-size:12px;font-weight:800;letter-spacing:.08em;padding:3px 8px;margin-left:8px}
+.rgStatus.offen{background:#3b3022;color:#e7bd70}.rgStatus.bezahlt{background:#123b22;color:#8fe0a8}.rgStatus.storniert{background:#2a1a1a;color:#a77}
+.rgTabs{display:flex;gap:8px;margin-top:26px}
+.rgTabs button{background:transparent;color:#cbbba8;border:1px solid #3b3022;padding:10px 16px;cursor:pointer;font:inherit}
+.rgTabs button.on{border-color:#cda45c;color:#cda45c}
+@media(max-width:700px){.rgCols{grid-template-columns:1fr}.rgPos{grid-template-columns:1fr 60px 90px 36px}.rgList article{grid-template-columns:1fr}}
+.rgPay{grid-template-columns:minmax(0,1fr) 220px;align-items:center}@media(max-width:700px){.rgPay{grid-template-columns:1fr}.rgPay img{justify-self:center;order:-1}}
