@@ -130,8 +130,10 @@ function ProfileContent() {
     setMessage("");
     try {
       const supabase = createClient();
+      // Das Profilbild wird beim Hochladen separat gespeichert, deshalb hier nicht mitschicken.
+      const { avatar_url: _avatar, ...fields } = profile;
       const { error } = await supabase.from("profile_details").upsert({
-        ...profile,
+        ...fields,
         updated_at: new Date().toISOString(),
       }, { onConflict: "user_id" });
       if (error) throw error;
