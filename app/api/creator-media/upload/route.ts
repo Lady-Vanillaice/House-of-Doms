@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient as createAdminClient } from "@supabase/supabase-js";
 import { createClient as createServerClient } from "../../../../lib/supabase/server";
+import { detectMediaType, signatureMatches } from "../../../../lib/security/file-signature";
 
 const MAX_BYTES=100*1024*1024;
 const allowed=new Set(["image/jpeg","image/png","image/webp","image/gif","video/mp4","video/quicktime","video/webm","audio/mpeg","audio/mp4","audio/webm","audio/ogg"]);
@@ -31,7 +32,9 @@ export async function POST(req:NextRequest){
  const path=`${auth.user.id}/content/${crypto.randomUUID()}-${safe}`;
  const bucket=access==="public"?"domina-site-media":"creator-private-media";
  const bytes=await file.arrayBuffer();
- const{error}=await client.storage.from(bucket).upload(path,bytes,{contentType:file.type||"application/octet-stream",upsert:false});
+ const detected=detectMediaType(new Uint8Array(bytes.slice(0,64)));
+ if(!signatureMatches(file.type,detected))return NextResponse.json({error:"Die Datei ist kein gültiges Bild, Video oder Audio."},{status:400});
+ const{error}=await client.storage.from(bucket).upload(path,bytes,{contentType:file.type||detected||"application/octet-stream",upsert:false});
  if(error)return NextResponse.json({error:error.message},{status:500});
  const publicUrl=access==="public"?client.storage.from(bucket).getPublicUrl(path).data.publicUrl:null;
  return NextResponse.json({bucket,path,publicUrl});

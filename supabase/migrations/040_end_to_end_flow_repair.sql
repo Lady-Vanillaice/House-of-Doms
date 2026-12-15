@@ -24,7 +24,7 @@ begin
  returning * into v_site;
  return v_site;
 end $$;
-grant execute on function public.save_my_domina_site(text,text,text,text,text,text,text,text,text,text,text,text,text,text,boolean) to authenticated;
+grant execute on function public.save_my_domina_site(text,text,text,text,text,text,text,text,text,text,text,text,text,boolean) to authenticated;
 
 -- Keep profile_details role aligned with the canonical profile when users edit it.
 create or replace function public.sync_my_profile_role(p_role text)

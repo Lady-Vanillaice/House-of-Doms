@@ -51,6 +51,7 @@ export default function DomCalendarSubscribe() {
     ? `${window.location.origin}/api/calendar/${token}.ics`
     : "";
   const webcalUrl = httpsUrl ? httpsUrl.replace(/^https?:\/\//, "webcal://") : "";
+  const variantUrl = (v: "single" | "duo") => webcalUrl.replace(/\.ics$/, `/${v}.ics`);
 
   async function copyLink() {
     if (!httpsUrl) return;
@@ -79,12 +80,18 @@ export default function DomCalendarSubscribe() {
       <div style={{fontSize: 10, letterSpacing: ".22em", color: "#d6b56a", marginBottom: 6}}>DOM / DOMINA · PRIVAT</div>
       <strong style={{display: "block", fontSize: 18, marginBottom: 6}}>📱 Handy-Kalender</strong>
       <p style={{fontSize: 12, lineHeight: 1.5, opacity: .72, margin: "0 0 12px"}}>
-        Studio-Zeitfenster und bestätigte Sessions automatisch im Apple Kalender sehen. Der Link ist privat und gehört nur zu deinem House.
+        Studio-Zeitfenster und bestätigte Sessions (auch externe Termine) automatisch im Apple- oder Google-Kalender. Für Farben: Single und Duo getrennt abonnieren. Der Link ist privat und gehört nur zu deinem House.
       </p>
       {token ? (
         <div style={{display: "flex", flexWrap: "wrap", gap: 8}}>
           <a href={webcalUrl} style={{textDecoration: "none", borderRadius: 9, padding: "10px 12px", background: "linear-gradient(135deg,#b59042,#e2c875)", color: "#160f13", fontWeight: 800, fontSize: 12}}>
-            Auf iPhone abonnieren
+            Alles abonnieren
+          </a>
+          <a href={variantUrl("single")} style={{textDecoration: "none", borderRadius: 9, padding: "10px 12px", background: "#D0021B", color: "#fff", fontWeight: 800, fontSize: 12}}>
+            Nur Single (rot)
+          </a>
+          <a href={variantUrl("duo")} style={{textDecoration: "none", borderRadius: 9, padding: "10px 12px", background: "#F5A623", color: "#160f13", fontWeight: 800, fontSize: 12}}>
+            Nur Duo (orange)
           </a>
           <button type="button" onClick={copyLink} style={{borderRadius: 9, padding: "10px 12px", background: "transparent", color: "#d6b56a", border: "1px solid rgba(214,181,106,.45)", fontWeight: 700, fontSize: 12, cursor: "pointer"}}>
             Link kopieren
