@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { syncFaelligeNews } from "../../../../lib/neuigkeiten/agentur";
 
 /**
  * Erinnerungen und E-Mails (wie bei Lady Vanillaice).
@@ -20,6 +21,8 @@ export async function GET(request: Request) {
   const { data: reminders, error: remErr } = await db.rpc("run_booking_reminders");
   // Nachfass-Mails an Gäste ohne Buchung (Migration 065); läuft zusätzlich per pg_cron.
   const { data: followUps } = await db.rpc("run_follow_up_mails");
+  // Geplante Neuigkeiten mit „auch bei der Agentur“, die inzwischen sichtbar sind, zur Agentur bringen.
+  const newsSynced = await syncFaelligeNews(db).catch(() => 0);
 
   const resendKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
@@ -62,5 +65,5 @@ export async function GET(request: Request) {
     }
   }
 
-  return Response.json({ ok: !remErr, reminders, followUps, reminderError: remErr?.message ?? null, emails: { configured: Boolean(resendKey && from), sent, failed, skipped } });
+  return Response.json({ ok: !remErr, reminders, followUps, newsSynced, reminderError: remErr?.message ?? null, emails: { configured: Boolean(resendKey && from), sent, failed, skipped } });
 }
