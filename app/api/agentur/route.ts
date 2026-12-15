@@ -3,6 +3,7 @@
 // Diese Route spricht serverseitig mit /api/hod/konto der Agentur (Schlüssel HOD_AGENTUR_SECRET).
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "../../../lib/supabase/server";
+import { adminClient } from "../../../lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -69,8 +70,16 @@ export async function POST(req: NextRequest) {
     d.s.from("domina_sites").select("slug").eq("owner_id", d.user.id).maybeSingle(),
     d.s.from("profile_details").select("avatar_url").eq("user_id", d.user.id).maybeSingle(),
   ]);
+  // Dominas werben Dominas: wer hat sie geworben? (Agentur ordnet sie dort derselben Domina zu)
+  let geworben_von: string | undefined;
+  const { data: ref } = await d.s.from("dom_referrals").select("referrer_id").eq("referred_id", d.user.id).maybeSingle();
+  if (ref?.referrer_id) {
+    const { data: w } = await adminClient()?.auth.admin.getUserById(ref.referrer_id) ?? { data: null };
+    geworben_von = w?.user?.email ?? undefined;
+  }
   try {
     const r = await agentur("POST", {
+      ...(geworben_von ? { geworben_von } : {}),
       hod_user_id: d.user.id, email: d.user.email,
       ...Object.fromEntries(Object.entries(angaben).filter(([k]) => !["aktiv", "einverstanden"].includes(k))),
       ...(site?.slug ? { profil_url: `${SITE}/d/${encodeURIComponent(site.slug)}` } : {}),

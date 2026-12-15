@@ -15,6 +15,7 @@ import PwaRegister from "./pwa-register";
 import RoleSelectorMobileFix from "./role-selector-mobile-fix";
 import RoleCardRouter from "./role-card-router";
 import AgeGate from "./age-gate";
+import RefCapture from "./werben/ref-capture";
 import CookieNotice from "./cookie-notice";
 import LegalFooter from "./legal-footer";
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <LegalFooter />
         <CookieNotice />
         <AgeGate />
+        <RefCapture />
       </body>
     </html>
   );
