@@ -66,12 +66,7 @@ export default function BookingSettingsPage() {
     setRestUnsup(euroInput(s.rest_time_unsupervised_cents));
     setRestSup(euroInput(s.rest_time_supervised_cents));
     setDepositFixed(s.deposit_mode === "fixed" ? euroInput(s.deposit_value) : "50");
-    const { data: sp } = await supabase
-      .from("calendar_specials")
-      .select("id,creator_id,special_date,title,description,outfit,min_hours")
-      .eq("creator_id", auth.user.id)
-      .gte("special_date", berlinDateKey(new Date()))
-      .order("special_date");
+    const { data: sp } = await supabase.rpc("get_calendar_specials", { p_creator_ids: [auth.user.id] });
     setSpecials((sp || []) as CalendarSpecial[]);
     const { data: wl } = await supabase
       .from("calendar_waitlist")
@@ -270,6 +265,7 @@ function Specials({ uid, specials, reload, setMsg }: { uid: string; specials: Ca
   const [description, setDescription] = useState("");
   const [outfit, setOutfit] = useState("");
   const [minHours, setMinHours] = useState("");
+  const [maxCount, setMaxCount] = useState("");
 
   async function add(event: FormEvent) {
     event.preventDefault();
@@ -278,9 +274,14 @@ function Specials({ uid, specials, reload, setMsg }: { uid: string; specials: Ca
       setMsg("Mindestdauer bitte zwischen 0,5 und 24 Stunden angeben.");
       return;
     }
+    const count = maxCount.trim() ? Number(maxCount) : null;
+    if (count != null && (!Number.isInteger(count) || count < 1 || count > 99)) {
+      setMsg("Anzahl bitte als ganze Zahl zwischen 1 und 99 angeben.");
+      return;
+    }
     const supabase = createClient();
     const { error } = await supabase.from("calendar_specials").upsert(
-      { creator_id: uid, special_date: date, title: title.trim(), description: description.trim(), outfit: outfit.trim() || null, min_hours: parsed },
+      { creator_id: uid, special_date: date, title: title.trim(), description: description.trim(), outfit: outfit.trim() || null, min_hours: parsed, max_count: count },
       { onConflict: "creator_id,special_date" },
     );
     if (error) {
@@ -291,6 +292,7 @@ function Specials({ uid, specials, reload, setMsg }: { uid: string; specials: Ca
     setDescription("");
     setOutfit("");
     setMinHours("");
+    setMaxCount("");
     setMsg("Special gespeichert.");
     await reload();
   }
@@ -312,6 +314,7 @@ function Specials({ uid, specials, reload, setMsg }: { uid: string; specials: Ca
           <strong>{s.title}</strong>
           {s.min_hours != null && <em>{formatSpecialCondition(Number(s.min_hours))}</em>}
           {s.outfit && <small>Outfit: {s.outfit}</small>}
+          {s.max_count != null && <small>Gebucht: {s.booked_count ?? 0} von {s.max_count}{s.sold_out ? " · ausgebucht, im Kalender ausgeblendet" : ""}</small>}
           <p>{s.description}</p>
           <button type="button" className="bk-status" style={{ cursor: "pointer", alignSelf: "flex-start" }} onClick={() => void remove(s.id)}>Löschen</button>
         </div>
@@ -322,6 +325,7 @@ function Specials({ uid, specials, reload, setMsg }: { uid: string; specials: Ca
           <label>Titel<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} required /></label>
           <label>Mindestdauer in Stunden (optional)<input value={minHours} onChange={(e) => setMinHours(e.target.value)} placeholder="z. B. 2 oder 1,5" /></label>
           <label>Outfit (optional)<input value={outfit} onChange={(e) => setOutfit(e.target.value)} maxLength={200} /></label>
+          <label>Anzahl (optional)<input inputMode="numeric" value={maxCount} onChange={(e) => setMaxCount(e.target.value)} placeholder="z. B. 2" /><small className="bk-hint">{maxCount.trim() ? `Nach ${maxCount} Buchung(en) an diesem Tag verschwindet das Special. Stornos geben wieder frei.` : "Leer lassen, wenn es beliebig viele gibt."}</small></label>
         </div>
         <label>Beschreibung<textarea rows={3} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1200} required /></label>
         <button className="bk-primary" style={{ alignSelf: "flex-start" }}>Special speichern</button>
