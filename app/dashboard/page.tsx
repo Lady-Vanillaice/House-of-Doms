@@ -19,7 +19,8 @@ const cards=[
   ["Keuschhaltung","Status, Check-ins und Vereinbarungen", "/keuschhaltung","◇"],
   ["Kassenbuch","Einnahmen, Ausgaben und Monatsübersicht", "/kassenbuch","€"],
   ["Hotline","Telefon & Video: erreichbar sein, Anrufe annehmen, Verdienst", "/telefon","☏"],
-  ["Homepage-Chat","Besucher deiner Homepage schreiben dir, du antwortest hier", "/chat","✉"]
+  ["Homepage-Chat","Besucher deiner Homepage schreiben dir, du antwortest hier", "/chat","✉"],
+  ["Getragene Wäsche","Anfragen, Preisvorschläge per WhatsApp/E-Mail, Kassenbuch", "/waesche","❦"]
 ] as const;
 const activity=["Neue Nachrichten prüfen","Heutige Studio-Zeiten ansehen","Offene Aufgaben kontrollieren","House Timeline ansehen"];
 
