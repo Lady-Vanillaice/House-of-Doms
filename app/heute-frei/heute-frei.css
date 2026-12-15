@@ -1,5 +1,6 @@
 .hfEigen{margin-bottom:24px}
 .hfFormate{grid-template-columns:repeat(4,1fr);margin:6px 0 4px}
+.agHaken input.hfGage{width:100%!important;height:auto;flex:none;margin-top:10px}
 .hfGage{display:block;margin-top:10px;width:100%;box-sizing:border-box;padding:10px 12px;background:#070707;border:1px solid #342c23;color:#f5efe5;border-radius:5px}
 .hfListe{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .hfKarte{display:flex;gap:16px;align-items:center;border:1px solid #30271d;background:linear-gradient(145deg,#111,#0a0a0a);padding:16px;color:#f4efe8;text-decoration:none;border-radius:8px}
