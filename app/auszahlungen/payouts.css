@@ -1,0 +1,17 @@
+.poPage{min-height:100vh;padding:96px 5vw 70px;background:radial-gradient(circle at 70% 5%,rgba(120,0,15,.2),transparent 35%),#080808;color:#f4efe8}
+.poHero{max-width:1300px;margin:0 auto 26px}.poHero a{color:#c8a85e;text-decoration:none}.poHero h1{font-size:clamp(36px,6vw,72px);margin:8px 0 12px}.poHero p{max-width:780px;color:#aaa;line-height:1.7}
+.poEyebrow{display:block;margin-top:14px;font-size:11px;letter-spacing:.24em;color:#a98b4b}
+.poStats{max-width:1300px;margin:0 auto 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.poStats article{border:1px solid #30271d;background:#0f0f0f;padding:18px}.poStats span{display:block;font-size:12px;color:#aaa}.poStats strong{font-size:26px;color:#e2c173}.poStats small{display:block;color:#bbb;margin-top:6px}
+.poHighlight{border-color:#8d6a2c!important;background:#17120b!important}
+.poGrid{max-width:1300px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
+.poCard{border:1px solid #30271d;background:linear-gradient(145deg,#111,#0a0a0a);padding:26px}.poCard h2{font-size:24px;margin:10px 0 16px}
+.poCard label{display:grid;gap:7px;margin:12px 0;color:#cfc7bb;font-size:13px}
+.poCard input:not([type=radio]){width:100%;box-sizing:border-box;padding:12px 13px;background:#070707;border:1px solid #342c23;color:#f5efe5;border-radius:5px}
+.poChoices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.poChoices label{border:1px solid #342c23;padding:12px;border-radius:6px;cursor:pointer;margin:0}.poChoices label.on{border-color:#a27b35;background:#17120b}.poChoices input{display:none}.poChoices small{color:#999}
+.poPrimary{margin-top:14px;border:1px solid #a27b35;background:#8d141b;color:#fff;padding:12px 18px;border-radius:4px;cursor:pointer}
+.poMessage{color:#e7cc90}.poHint{display:block;margin-top:14px;color:#888;line-height:1.6}.poHint a{color:#c8a85e}
+.poList{list-style:none;padding:0;margin:0;display:grid;gap:8px}.poList li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #221c15;padding:10px 0}.poList li div{display:grid;gap:3px}.poList li div:last-child{text-align:right}.poList small{color:#999;font-size:12px}.poList li.neg strong{color:#e57373}
+.poEmpty{color:#999}
+@media(max-width:900px){.poStats{grid-template-columns:1fr 1fr}.poGrid{grid-template-columns:1fr}}
+@media(max-width:600px){.poPage{padding:82px 16px 50px}.poChoices{grid-template-columns:1fr}}
